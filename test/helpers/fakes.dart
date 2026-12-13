@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:lucidtracker/features/reminders/notifications.dart';
 import 'package:lucidtracker/features/capture/recorder_service.dart';
 import 'package:lucidtracker/features/import_export/export_service.dart';
 import 'package:lucidtracker/features/import_export/file_gateway.dart';
@@ -113,4 +114,26 @@ class FakeFileGateway implements FileGateway {
 
   @override
   Future<void> share(ExportFile file) async => shared.add(file.fileName);
+}
+
+class FakeNotifications implements NotificationsPort {
+  bool grant = true;
+  final scheduled = <int, DateTime>{};
+  Uri? launch;
+
+  @override
+  Future<void> init(void Function(Uri) onOpen) async {}
+
+  @override
+  Future<bool> requestPermission() async => grant;
+
+  @override
+  Future<void> scheduleReminder(int id, DateTime at) async =>
+      scheduled[id] = at;
+
+  @override
+  Future<void> cancelReminders() async => scheduled.clear();
+
+  @override
+  Future<Uri?> launchUri() async => launch;
 }

@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:path/path.dart' as p;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/storage/media_paths.dart';
@@ -8,6 +11,9 @@ import '../data/repositories/settings_repository.dart';
 import '../features/import_export/export_service.dart';
 import '../features/import_export/file_gateway.dart';
 import '../features/import_export/import_service.dart';
+import '../features/reminders/notifications.dart';
+import '../features/settings/data_service.dart';
+import '../features/reminders/reminder_service.dart';
 import '../features/widget_bridge/widget_bridge.dart';
 
 /// Overridden in `main()` (and in tests with an in-memory database).
@@ -67,3 +73,46 @@ final exportServiceProvider = Provider<ExportService>(
     clock: ref.watch(clockProvider),
   ),
 );
+
+final notificationsProvider = Provider<NotificationsPort>(
+  (ref) => LocalNotifications(),
+);
+
+final reminderServiceProvider = Provider<ReminderService>(
+  (ref) => ReminderService(
+    notifications: ref.watch(notificationsProvider),
+    settings: SettingsRepository(ref.watch(databaseProvider)),
+    repository: ref.watch(dreamRepositoryProvider),
+    clock: ref.watch(clockProvider),
+  ),
+);
+
+/// Whether onboarding was completed. Read before the first frame in
+/// `main()` so the router can decide where to start.
+final onboardingDoneProvider = NotifierProvider<OnboardingDone, bool>(
+  OnboardingDone.new,
+);
+
+class OnboardingDone extends Notifier<bool> {
+  OnboardingDone([this._initial = true]);
+  final bool _initial;
+
+  @override
+  bool build() => _initial;
+
+  Future<void> complete() async {
+    state = true;
+    await SettingsRepository(ref.read(databaseProvider))
+        .write(SettingsKeys.onboardingDone, 'true');
+  }
+}
+
+final dataServiceProvider = Provider<DataService>((ref) {
+  final media = ref.watch(mediaPathsProvider);
+  return DataService(
+    db: ref.watch(databaseProvider),
+    media: media,
+    // <AppSupport>/db/dreams.sqlite, next to <AppSupport>/media.
+    databaseFile: File(p.join(media.root.parent.path, 'db', 'dreams.sqlite')),
+  );
+});

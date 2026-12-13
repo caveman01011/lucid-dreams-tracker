@@ -4,14 +4,19 @@ import 'package:go_router/go_router.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:quick_actions/quick_actions.dart';
 
+import '../features/reminders/notifications.dart';
 import 'deep_links.dart';
 
 /// Routes taps on the home-screen widget and app-icon shortcuts
 /// (blueprint §7.2, §7.5). Capture routes are pushed over the journal so
 /// Back returns there.
 class LaunchActions {
-  LaunchActions(this.router);
+  LaunchActions(this.router, {this.notifications, this.startScreen});
   final GoRouter router;
+  final NotificationsPort? notifications;
+
+  /// Settings "Open the app on": journal, record or write (spec §4.9).
+  final Future<String?> Function()? startScreen;
   StreamSubscription<Uri?>? _widgetClicks;
 
   static const shortcuts = {
@@ -20,9 +25,23 @@ class LaunchActions {
   };
 
   Future<void> start() async {
+    var launched = false;
+    try {
+      await notifications?.init(open);
+      final fromNotification = await notifications?.launchUri();
+      if (fromNotification != null) {
+        open(fromNotification);
+        launched = true;
+      }
+    } catch (_) {
+      // Notifications unsupported on this platform.
+    }
     try {
       final initial = await HomeWidget.initiallyLaunchedFromHomeWidget();
-      if (initial != null) open(initial);
+      if (initial != null) {
+        open(initial);
+        launched = true;
+      }
       _widgetClicks = HomeWidget.widgetClicked.listen((uri) {
         if (uri != null) open(uri);
       });
@@ -41,6 +60,11 @@ class LaunchActions {
       ]);
     } catch (_) {
       // Shortcuts unsupported on this platform.
+    }
+    if (!launched && startScreen != null) {
+      final start = await startScreen!();
+      if (start == 'record') open(Uri.parse(shortcuts['record']!));
+      if (start == 'write') open(Uri.parse(shortcuts['write']!));
     }
   }
 

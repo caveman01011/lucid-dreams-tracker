@@ -3,14 +3,17 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/capture/capture_screen.dart';
+import '../features/settings/ember_at_wake.dart';
 import '../features/dream/dream_editor_screen.dart';
 import '../features/journal/journal_screen.dart';
 import '../features/import_export/import_export_screen.dart';
 import '../features/import_export/import_screen.dart';
+import '../features/onboarding/onboarding_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/settings/trash_screen.dart';
 import 'deep_links.dart';
 import 'home_shell.dart';
+import 'providers.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
@@ -19,6 +22,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Widget / notification / shortcut URIs arrive with our custom scheme.
       final mapped = routeForDeepLink(state.uri);
       if (mapped != null) return mapped;
+      // First launch: three skippable onboarding screens (spec §4.8).
+      final onboarded = ref.read(onboardingDoneProvider);
+      if (!onboarded && state.uri.path != '/onboarding') return '/onboarding';
       if (state.uri.path == '/' || state.uri.path.isEmpty) return '/journal';
       return null;
     },
@@ -69,19 +75,27 @@ final routerProvider = Provider<GoRouter>((ref) {
             return MaterialPage(
               key: state.pageKey,
               fullscreenDialog: true,
-              child: const DreamEditorScreen(),
+              child: const EmberAtWake(child: DreamEditorScreen()),
             );
           }
           return MaterialPage(
             key: state.pageKey,
             fullscreenDialog: true,
-            child: CaptureScreen(
-              mode: q['mode'] == 'voice' ? CaptureMode.voice : CaptureMode.text,
-              autostart: q['autostart'] == '1',
-              dreamId: q['dream'],
+            child: EmberAtWake(
+              child: CaptureScreen(
+                mode: q['mode'] == 'voice'
+                    ? CaptureMode.voice
+                    : CaptureMode.text,
+                autostart: q['autostart'] == '1',
+                dreamId: q['dream'],
+              ),
             ),
           );
         },
+      ),
+      GoRoute(
+        path: '/onboarding',
+        builder: (context, state) => const OnboardingScreen(),
       ),
       GoRoute(
         path: '/dream/:id',

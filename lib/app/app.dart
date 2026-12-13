@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_theme.dart';
 import '../core/theme/color_schemes.dart';
+import '../data/repositories/settings_repository.dart';
+import '../features/reminders/reminder_service.dart';
 import '../features/settings/theme_controller.dart';
 import '../features/widget_bridge/widget_bridge.dart';
 import 'launch_actions.dart';
@@ -19,12 +21,22 @@ class DreamApp extends ConsumerStatefulWidget {
 class _DreamAppState extends ConsumerState<DreamApp> {
   WidgetBridge? _bridge;
   LaunchActions? _launch;
+  ReminderService? _reminders;
 
   @override
   void initState() {
     super.initState();
     if (ref.read(platformIntegrationsProvider)) {
-      _launch = LaunchActions(ref.read(routerProvider))..start();
+      final settings = SettingsRepository(ref.read(databaseProvider));
+      _launch = LaunchActions(
+        ref.read(routerProvider),
+        notifications: ref.read(notificationsProvider),
+        startScreen: () async => ref.read(onboardingDoneProvider)
+            ? settings.read(SettingsKeys.startScreen)
+            : null,
+      )..start();
+      final reminders = ref.read(reminderServiceProvider)..start();
+      _reminders = reminders;
     }
     _bridge = WidgetBridge(
       repository: ref.read(dreamRepositoryProvider),
@@ -51,6 +63,7 @@ class _DreamAppState extends ConsumerState<DreamApp> {
   void dispose() {
     _bridge?.stop();
     _launch?.dispose();
+    _reminders?.stop();
     super.dispose();
   }
 

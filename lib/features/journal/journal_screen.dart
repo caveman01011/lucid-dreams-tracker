@@ -8,6 +8,7 @@ import '../../core/theme/tokens.dart';
 import '../../core/utils/formatting.dart';
 import '../../models/dream_entry.dart';
 import 'journal_controller.dart';
+import 'widgets/backup_nudge.dart';
 import 'widgets/dream_card.dart';
 
 /// Journal home (spec §4.2, design system §7.1).
@@ -25,6 +26,7 @@ class JournalScreen extends ConsumerWidget {
         slivers: [
           _Header(now: now),
           const SliverToBoxAdapter(child: _SearchAndFilters()),
+          const SliverToBoxAdapter(child: BackupNudge()),
           ...journal.when(
             data: (entries) => entries.isEmpty
                 ? [
