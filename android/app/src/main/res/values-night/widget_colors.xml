@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copied from docs/design/tokens.json (Dusk). -->
+<resources>
+    <color name="widget_sky_top">#FF3B3778</color>
+    <color name="widget_sky_mid">#FF6F69B1</color>
+    <color name="widget_sky_bottom">#FFB086B8</color>
+    <color name="widget_on_sky">#FFF2EAF5</color>
+    <color name="widget_record">#FFF7B38F</color>
+    <color name="widget_on_record">#FF4A2210</color>
+    <color name="widget_chip">#33F2EAF5</color>
+</resources>
