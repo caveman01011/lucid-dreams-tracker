@@ -25,4 +25,10 @@ abstract final class SettingsKeys {
   static const theme = 'theme';
   static const audioQuality = 'audio_quality';
   static const lastExportAt = 'last_export_at';
+  static const reminderEnabled = 'reminder_enabled';
+  static const reminderTime = 'reminder_time'; // "07:30"
+  static const onboardingDone = 'onboarding_done';
+  static const startScreen = 'start_screen'; // journal | record | write
+  static const emberAtWake = 'ember_at_wake';
+  static const backupNudgeAt = 'backup_nudge_at';
 }
