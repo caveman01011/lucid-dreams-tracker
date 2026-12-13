@@ -1,0 +1,155 @@
+# Reality-check reminders: feasibility and permissions plan
+
+Status: proposal, waiting on the owner's choice of scope (see §6).
+Extends SPEC.md §4.7 ("Reality-check reminders (P1)") and TECHNICAL_BLUEPRINT.md §8.
+
+## 1. The idea
+
+A reality check is a small habit ("Am I dreaming?" + look at your hands, read text twice,
+push a finger at your palm) tied to something that happens often in waking life. If the
+habit is strong enough, it fires inside a dream too, and the dreamer becomes lucid.
+
+The owner's ask: tie the reminder to events that already interrupt the user's day,
+especially **incoming calls, WhatsApp messages and SMS**. Each time one arrives, the app
+nudges: "Reality check. Are you dreaming?"
+
+## 2. What each platform allows
+
+### Android: feasible, with one special-access permission
+
+| Approach | Permission | Verdict |
+|---|---|---|
+| `NotificationListenerService`: the system tells us when *any* app posts a notification. We only look at the **package name** and the **category** (`CATEGORY_CALL`, `CATEGORY_MESSAGE`). Calls show up too, because the dialer posts a `CATEGORY_CALL` notification for an incoming call. | `BIND_NOTIFICATION_LISTENER_SERVICE`. Not a runtime dialog: the user turns it on in *Settings > Notification access*. | **Use this.** One permission covers calls, SMS, WhatsApp, Telegram, Signal and any other app the user picks. |
+| `RECEIVE_SMS` / `READ_SMS` broadcast | Play's SMS & Call Log policy limits these to the default SMS app and a few exempt uses. | Avoid. Play would reject the app. |
+| `READ_CALL_LOG` / `PROCESS_OUTGOING_CALLS` | Same Play restriction. | Avoid. |
+| `READ_PHONE_STATE` + `TelephonyCallback` for ringing state | Runtime "Phone" permission, looks alarming for a dream journal. | Avoid. The listener already sees the incoming-call notification. |
+| Scheduled random reminders | `POST_NOTIFICATIONS` (already requested by the morning reminder). | Use as the baseline and for users who don't want to grant notification access. |
+
+Facts that shape the Android design:
+
+- **We never read notification content.** No title, text, sender or extras are read or stored.
+  The service checks `sbn.packageName` and `notification.category`, then drops the object.
+  That keeps the app truthful to "all data stays on the device", and makes the Play Data
+  safety answer simple (no data collected or shared).
+- **Android 15+ redacts sensitive notification content** (OTP codes) for ordinary listeners.
+  Irrelevant here, because we only read the package and category.
+- **Restricted settings (Android 13+).** For apps installed outside an app store (APK
+  sideload, which is how test builds are shared), Android greys out the Notification access
+  toggle until the user taps *App info > ⋮ > Allow restricted settings*. Play-installed
+  apps are not affected. The onboarding sheet must explain this for test builds.
+- **Play policy.** Notification listener access has no Play declaration form today (the
+  restricted list is SMS/Call Log, Accessibility, All files, Contacts and Location, and the
+  2027 changes announced in 2026 don't add it). It still falls under the User Data policy:
+  an in-app **prominent disclosure** before sending the user to Settings, a privacy policy,
+  and an accurate Data safety form. Reviewers do sometimes question listeners, so the store
+  listing and disclosure should say plainly why the app needs it and that content is never read.
+- **No battery or background work cost.** The system binds and keeps the listener alive; no
+  foreground service, alarms or wake locks are needed for the trigger path.
+- **No `INTERNET` permission** is needed. Nothing leaves the device.
+
+### iOS: not possible to react to other apps' notifications
+
+iOS gives third-party apps no access to other apps' notifications, SMS or call events in the
+background. `CXCallObserver` only reports calls while our app is running. So the owner's
+exact idea can't ship on iOS. Two good substitutes:
+
+1. **Random reminders in a time window** (already SPEC §4.7 P1): N local notifications at
+   random times between chosen hours. Uses the notification permission the morning reminder
+   already asks for. iOS caps pending local notifications at 64, so schedule a few days ahead
+   and top up on app open.
+2. **Shortcuts automation (optional, user-set-up):** the app exposes an App Intent "Reality
+   check" that posts the reminder. The user creates a Personal Automation in the Shortcuts
+   app. The **Message** trigger (iMessage/SMS in Apple's Messages app) and the **App** trigger
+   (for example "when WhatsApp is opened") can run without asking. That gives iOS users an
+   event-tied reminder, except for calls and for WhatsApp messages that are not opened.
+   The app shows a short guide; it can't create the automation for the user.
+
+## 3. Proposed feature
+
+**Settings > Reality checks**
+
+- Master switch, off by default.
+- **Triggers** (Android only): checkboxes for *Phone calls*, *SMS*, *WhatsApp*, plus *Other
+  messaging apps* (Telegram, Signal, Messenger, Google Messages, Samsung Messages), or a
+  picker of installed apps later.
+- **Random reminders** (both platforms): count per day (default 5) and active window
+  (default 10:00–21:00).
+- **Cooldown**: at most one reality check per 30 minutes by default (options 15/30/60/120).
+  Without this, a busy group chat would spam the user and the habit would stop working.
+- **Quiet hours**: none outside the active window, and none while the phone is in a Do Not
+  Disturb mode that hides our channel (the OS handles that).
+- **Prompt text** rotates through a few checks: "Are you dreaming? Look at your hands.",
+  "Read this twice. Did it change?", "Try to push a finger through your palm."
+- The reminder notification opens the app to a small **Reality check** screen (P1 stretch:
+  log "Did a check" to show a daily count).
+
+**Permission flow (Android)**
+
+1. User turns on *Phone calls* or a messaging trigger.
+2. Prominent disclosure sheet: what we read (which app posted, nothing else), why, and that
+   it stays on the device. Buttons *Continue* / *Not now*.
+3. *Continue* opens `Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS` (or, on Android 11+,
+   `ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS` for our component directly).
+4. On return, the app checks `NotificationManagerCompat.getEnabledListenerPackages`. If not
+   granted, triggers stay off and the row shows "Needs notification access".
+5. `POST_NOTIFICATIONS` (Android 13+) is requested if not yet granted, since our own
+   reminder is a notification.
+6. If the user later revokes access, the row shows the warning again.
+
+## 4. Implementation plan
+
+To stay out of the way of the M4/M5 work on the build branch, the feature lives in its own
+files and touches shared files minimally.
+
+**Android native (Kotlin)**, under `android/app/src/main/kotlin/.../realitycheck/`:
+- `RealityCheckListener : NotificationListenerService`: on `onNotificationPosted`, ignore our
+  own package, ongoing and group-summary notifications; match package/category against the
+  enabled triggers; enforce cooldown, active window and daily cap; post our reminder.
+- `RealityCheckNotifier`: own channel `reality_checks` and the reminder notification, posted
+  with `NotificationManagerCompat` directly, so this path needs no Flutter engine and doesn't
+  depend on the plugin the morning reminder will use.
+- Settings shared with Dart through `SharedPreferences` (a small JSON blob written by Dart
+  via a `MethodChannel`), so the listener reads them without starting Flutter.
+- Manifest: the `<service>` with `android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"`
+  and the listener intent filter. No new `uses-permission` entries.
+
+**Dart**, under `lib/features/reality_checks/`:
+- `reality_check_settings.dart` (model + persistence), `reality_check_platform.dart`
+  (MethodChannel: `isAccessGranted`, `openAccessSettings`, `pushSettings`),
+  `reality_checks_screen.dart` (settings UI with stock `SwitchListTile`/`CheckboxListTile`/
+  `Slider`), and one route plus one settings entry.
+- Random reminders: scheduled with the same notifications plugin as the morning reminder
+  (TECHNICAL_BLUEPRINT §8). If M5 hasn't landed when this is built, this part waits for it
+  or lands right after, to avoid two notification setups.
+
+**iOS**: App Intent `RealityCheckIntent` (Swift, iOS 16+) that posts a local notification,
+plus a guide screen. Random reminders via the shared plugin.
+
+**Tests**: unit tests for trigger matching, cooldown and window logic (Kotlin logic kept in a
+pure class testable with JUnit; Dart settings serialization tested with `flutter_test`).
+
+## 5. Risks
+
+| Risk | Mitigation |
+|---|---|
+| Play review questions the listener | Clear disclosure, store-listing text, no content read, Data safety "no data collected". Keep the feature working without it (random reminders). |
+| Users find "Notification access" scary | Explain in one screen; it's optional. |
+| Spam from busy chats | Cooldown + daily cap + window. |
+| OEM battery killers (Xiaomi, Huawei) unbind listeners | Show "Not receiving events? Check battery settings" if no trigger fired for days while enabled. |
+| Sideloaded test builds can't enable access | Restricted-settings hint in the disclosure sheet. |
+
+## 6. Decision needed
+
+1. **Recommended:** Android notification triggers + random reminders on both platforms, with
+   the iOS Shortcuts guide as a follow-up.
+2. Android notification triggers only, for now.
+3. Random reminders only on both platforms (no special permission, no Play risk).
+
+## Sources
+
+- Android `NotificationListenerService`: https://developer.android.com/reference/android/service/notification/NotificationListenerService
+- Play policy, Permissions and APIs that access sensitive information: https://support.google.com/googleplay/android-developer/answer/9888170
+- Play policy preview of 2027 changes: https://support.google.com/googleplay/android-developer/answer/16909972
+- Android 15 sensitive notifications: https://www.androidauthority.com/android-15-sensitive-notifications-3416414
+- Android 15 restricted settings for sideloaded apps: https://www.androidauthority.com/android-15-restricted-settings-sideloading-3481098
+- Shortcuts personal automations (Message, App triggers run without asking): https://support.apple.com/guide/shortcuts/apdfbdbd7123/
