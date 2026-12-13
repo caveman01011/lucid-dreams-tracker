@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../features/capture/capture_screen.dart';
 import '../features/dream/dream_editor_screen.dart';
 import '../features/journal/journal_screen.dart';
+import '../features/reality_checks/reality_check_prompt_screen.dart';
+import '../features/reality_checks/reality_checks_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/settings/trash_screen.dart';
 import 'deep_links.dart';
@@ -42,6 +44,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'trash',
                     builder: (context, state) => const TrashScreen(),
                   ),
+                  GoRoute(
+                    path: 'reality-checks',
+                    builder: (context, state) => const RealityChecksScreen(),
+                  ),
                 ],
               ),
             ],
@@ -70,6 +76,14 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           );
         },
+      ),
+      GoRoute(
+        path: '/reality-check',
+        pageBuilder: (context, state) => MaterialPage(
+          key: state.pageKey,
+          fullscreenDialog: true,
+          child: const RealityCheckPromptScreen(),
+        ),
       ),
       GoRoute(
         path: '/dream/:id',

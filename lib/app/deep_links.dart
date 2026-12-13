@@ -6,6 +6,7 @@
 /// | lucidtracker://capture/text   | /capture?mode=text                 |
 /// | lucidtracker://journal        | /journal                           |
 /// | lucidtracker://dream/{id}     | /dream/{id}                        |
+/// | lucidtracker://reality-check  | /reality-check                     |
 library;
 
 const deepLinkScheme = 'lucidtracker';
@@ -23,6 +24,7 @@ String? routeForDeepLink(Uri uri) {
     ['capture'] => '/capture?mode=text',
     ['journal'] => '/journal',
     ['dream', final id] => '/dream/$id',
+    ['reality-check'] => '/reality-check',
     _ => '/journal',
   };
 }

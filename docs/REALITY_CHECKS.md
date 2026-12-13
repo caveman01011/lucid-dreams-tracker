@@ -1,6 +1,6 @@
 # Reality-check reminders: feasibility and permissions plan
 
-Status: proposal, waiting on the owner's choice of scope (see §6).
+Status: option 1 of §6 is built (Android triggers + random reminders on both platforms). The iOS Shortcuts guide is a follow-up.
 Extends SPEC.md §4.7 ("Reality-check reminders (P1)") and TECHNICAL_BLUEPRINT.md §8.
 
 ## 1. The idea
@@ -118,12 +118,20 @@ files and touches shared files minimally.
   (MethodChannel: `isAccessGranted`, `openAccessSettings`, `pushSettings`),
   `reality_checks_screen.dart` (settings UI with stock `SwitchListTile`/`CheckboxListTile`/
   `Slider`), and one route plus one settings entry.
-- Random reminders: scheduled with the same notifications plugin as the morning reminder
-  (TECHNICAL_BLUEPRINT §8). If M5 hasn't landed when this is built, this part waits for it
-  or lands right after, to avoid two notification setups.
 
-**iOS**: App Intent `RealityCheckIntent` (Swift, iOS 16+) that posts a local notification,
-plus a guide screen. Random reminders via the shared plugin.
+**iOS**: `RealityCheckBridge` in `ios/Runner/AppDelegate.swift` (kept in that file so
+the Xcode project needs no changes) schedules the random reminders as one-shot
+`UNCalendarNotificationTrigger`s for the next 5 days, at most 40 pending, topped up on
+every launch. If the app isn't opened for 5 days, reminders pause until the next launch.
+Follow-up: App Intent `RealityCheckIntent` (iOS 16+) plus a Shortcuts guide screen.
+
+**As built, random reminders don't use the notifications plugin.** Android schedules them
+with one inexact `AlarmManager.setAndAllowWhileIdle` alarm for the next slot (re-armed
+after reboot, update and time changes via `RealityCheckReceiver`, which adds
+`RECEIVE_BOOT_COMPLETED`), and iOS uses `UNUserNotificationCenter` directly. That keeps
+this feature independent of the morning-reminder work (M5) and avoids two pubspec changes
+colliding. The random times are stable per day (seeded), so they can be recomputed without
+being stored.
 
 **Tests**: unit tests for trigger matching, cooldown and window logic (Kotlin logic kept in a
 pure class testable with JUnit; Dart settings serialization tested with `flutter_test`).

@@ -51,4 +51,5 @@ flutter {
 dependencies {
     // NotificationCompat / ServiceCompat for the recording foreground service.
     implementation("androidx.core:core-ktx:1.15.0")
+    testImplementation("junit:junit:4.13.2")
 }
