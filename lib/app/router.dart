@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../features/capture/capture_screen.dart';
 import '../features/dream/dream_editor_screen.dart';
 import '../features/journal/journal_screen.dart';
+import '../features/import_export/import_export_screen.dart';
+import '../features/import_export/import_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/settings/trash_screen.dart';
 import 'deep_links.dart';
@@ -41,6 +43,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'trash',
                     builder: (context, state) => const TrashScreen(),
+                  ),
+                  GoRoute(
+                    path: 'import-export',
+                    builder: (context, state) => const ImportExportScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'import',
+                        builder: (context, state) => const ImportScreen(),
+                      ),
+                    ],
                   ),
                 ],
               ),

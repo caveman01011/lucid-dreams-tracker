@@ -13,6 +13,7 @@ import '../../core/utils/formatting.dart';
 import '../../data/db/app_database.dart';
 import '../../data/repositories/dream_repository.dart';
 import '../../models/enums.dart';
+import '../import_export/export_actions.dart';
 import '../journal/journal_controller.dart';
 import '../playback/player_controller.dart';
 import '../playback/voice_note_player.dart';
@@ -183,6 +184,35 @@ class _DreamEditorScreenState extends ConsumerState<DreamEditorScreen> {
               onPressed: () => menu.isOpen ? menu.close() : menu.open(),
             ),
             menuChildren: [
+              MenuItemButton(
+                leadingIcon: const Icon(Icons.data_object_rounded),
+                onPressed: entry == null
+                    ? null
+                    : () async {
+                        await _saveText();
+                        if (!context.mounted) return;
+                        final fresh = await _repo.getDream(entry.id);
+                        if (fresh == null || !context.mounted) return;
+                        await runExport(
+                          context,
+                          ref,
+                          (s) => s.exportJson([fresh]),
+                          title: 'dream',
+                        );
+                      },
+                child: const Text('Export as JSON'),
+              ),
+              if (entry?.recordings.any((r) => r.relativePath != null) ?? false)
+                MenuItemButton(
+                  leadingIcon: const Icon(Icons.audio_file_outlined),
+                  onPressed: () => runExport(
+                    context,
+                    ref,
+                    (s) => s.exportDreamVoiceNotes(entry!),
+                    title: 'voice notes',
+                  ),
+                  child: const Text('Download voice notes'),
+                ),
               MenuItemButton(
                 leadingIcon: const Icon(Icons.delete_outline_rounded),
                 onPressed: _id == null ? null : _delete,

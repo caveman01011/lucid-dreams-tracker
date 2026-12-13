@@ -8,6 +8,7 @@ app-private local storage. There is no account, no server and no cloud database.
 - [Product spec](docs/SPEC.md): what the app does and the rules it follows
 - [Technical blueprint](docs/TECHNICAL_BLUEPRINT.md): how it's built in Flutter, stored, tested and released
 - [Design system](docs/DESIGN_SYSTEM.md): colors, type, components, widget visuals
+- [Dreams JSON format](docs/BACKUP_FORMAT.md): the open export/backup format
 - [Widgets](docs/WIDGETS.md): home-screen widget setup (one Xcode step on iOS) and testing
 
 ## Develop

@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:lucidtracker/features/capture/recorder_service.dart';
+import 'package:lucidtracker/features/import_export/export_service.dart';
+import 'package:lucidtracker/features/import_export/file_gateway.dart';
 import 'package:lucidtracker/features/playback/player_controller.dart';
 import 'package:lucidtracker/features/widget_bridge/widget_bridge.dart';
 
@@ -92,4 +94,23 @@ class FakeWidgetHost implements WidgetHost {
 
   @override
   Future<void> refresh() async => refreshes++;
+}
+
+class FakeFileGateway implements FileGateway {
+  FakeFileGateway({this.picked = const []});
+  List<String> picked;
+  final saved = <String>[];
+  final shared = <String>[];
+
+  @override
+  Future<List<String>> pickImportFiles() async => picked;
+
+  @override
+  Future<bool> save(ExportFile file) async {
+    saved.add(file.fileName);
+    return true;
+  }
+
+  @override
+  Future<void> share(ExportFile file) async => shared.add(file.fileName);
 }

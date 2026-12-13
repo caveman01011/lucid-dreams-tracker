@@ -62,6 +62,12 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const _Header('Data'),
           ListTile(
+            leading: const Icon(Icons.import_export_rounded),
+            title: const Text('Import & export'),
+            subtitle: const Text('Backups, Google Keep, voice note downloads'),
+            onTap: () => context.go('/settings/import-export'),
+          ),
+          ListTile(
             leading: const Icon(Icons.delete_sweep_outlined),
             title: const Text('Recently deleted'),
             subtitle: const Text('Restore dreams deleted in the last 30 days'),

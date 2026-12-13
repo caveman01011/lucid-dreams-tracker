@@ -4,6 +4,10 @@ import '../core/storage/media_paths.dart';
 import '../data/db/app_database.dart';
 import '../data/repositories/dream_repository.dart';
 import '../features/capture/recorder_service.dart';
+import '../data/repositories/settings_repository.dart';
+import '../features/import_export/export_service.dart';
+import '../features/import_export/file_gateway.dart';
+import '../features/import_export/import_service.dart';
 import '../features/widget_bridge/widget_bridge.dart';
 
 /// Overridden in `main()` (and in tests with an in-memory database).
@@ -41,3 +45,25 @@ final widgetHostProvider = Provider<WidgetHost>((ref) => HomeWidgetHost());
 /// Home-screen widget, shortcuts and other platform hooks. Off in widget
 /// tests.
 final platformIntegrationsProvider = Provider<bool>((ref) => true);
+
+final fileGatewayProvider = Provider<FileGateway>(
+  (ref) => PlatformFileGateway(ref.watch(mediaPathsProvider)),
+);
+
+final importServiceProvider = Provider<ImportService>(
+  (ref) => ImportService(
+    db: ref.watch(databaseProvider),
+    repository: ref.watch(dreamRepositoryProvider),
+    media: ref.watch(mediaPathsProvider),
+    clock: ref.watch(clockProvider),
+  ),
+);
+
+final exportServiceProvider = Provider<ExportService>(
+  (ref) => ExportService(
+    repository: ref.watch(dreamRepositoryProvider),
+    media: ref.watch(mediaPathsProvider),
+    settings: SettingsRepository(ref.watch(databaseProvider)),
+    clock: ref.watch(clockProvider),
+  ),
+);

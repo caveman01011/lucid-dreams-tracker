@@ -390,6 +390,9 @@ class DreamRepository {
 
   Future<void> deleteForever(String id) => _hardDelete([id]);
 
+  /// Permanently deletes several dreams and their media files.
+  Future<void> deleteManyForever(List<String> ids) => _hardDelete(ids);
+
   Future<void> emptyTrash() async {
     final rows = await (_db.select(
       _db.dreams,
