@@ -4,6 +4,7 @@ import '../core/storage/media_paths.dart';
 import '../data/db/app_database.dart';
 import '../data/repositories/dream_repository.dart';
 import '../features/capture/recorder_service.dart';
+import '../features/widget_bridge/widget_bridge.dart';
 
 /// Overridden in `main()` (and in tests with an in-memory database).
 final databaseProvider = Provider<AppDatabase>(
@@ -34,3 +35,9 @@ final recorderFactoryProvider = Provider<RecorderService Function()>(
 final foregroundServiceProvider = Provider<RecordingForegroundService>(
   (ref) => RecordingForegroundService(),
 );
+
+final widgetHostProvider = Provider<WidgetHost>((ref) => HomeWidgetHost());
+
+/// Home-screen widget, shortcuts and other platform hooks. Off in widget
+/// tests.
+final platformIntegrationsProvider = Provider<bool>((ref) => true);

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copied from docs/design/tokens.json (Daydream). -->
+<resources>
+    <color name="widget_sky_top">#FF1E4FA8</color>
+    <color name="widget_sky_mid">#FF3C86D0</color>
+    <color name="widget_sky_bottom">#FF9FC6EC</color>
+    <color name="widget_on_sky">#FFFFFFFF</color>
+    <color name="widget_record">#FF9A4A22</color>
+    <color name="widget_on_record">#FFFFFFFF</color>
+    <color name="widget_chip">#33FFFFFF</color>
+</resources>

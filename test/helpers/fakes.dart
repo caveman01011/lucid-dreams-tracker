@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:lucidtracker/features/capture/recorder_service.dart';
 import 'package:lucidtracker/features/playback/player_controller.dart';
+import 'package:lucidtracker/features/widget_bridge/widget_bridge.dart';
 
 class FakeRecorder implements RecorderService {
   FakeRecorder({this.permission = true});
@@ -80,4 +81,15 @@ class FakeAudioBackend implements AudioBackend {
   Stream<void> get completions => _done.stream;
   @override
   Future<void> dispose() async {}
+}
+
+class FakeWidgetHost implements WidgetHost {
+  final saved = <Map<String, Object?>>[];
+  int refreshes = 0;
+
+  @override
+  Future<void> save(Map<String, Object?> data) async => saved.add(data);
+
+  @override
+  Future<void> refresh() async => refreshes++;
 }

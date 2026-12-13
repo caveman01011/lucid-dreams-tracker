@@ -30,16 +30,20 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- Deep links from the home-screen widget, notifications and
-                 app shortcuts (blueprint §7.2). -->
-            <meta-data android:name="flutter_deeplinking_enabled" android:value="true" />
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="lucidtracker" />
-            </intent-filter>
+            <!-- Widget taps arrive through home_widget's launch intent and
+                 are routed in Dart (lib/app/launch_actions.dart). -->
         </activity>
+        <!-- Home-screen widget (blueprint §7.3). -->
+        <receiver
+            android:name=".DreamWidgetProvider"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/dream_widget_info" />
+        </receiver>
         <service
             android:name=".RecordingService"
             android:exported="false"
