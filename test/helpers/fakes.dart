@@ -1,0 +1,83 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:lucidtracker/features/capture/recorder_service.dart';
+import 'package:lucidtracker/features/playback/player_controller.dart';
+
+class FakeRecorder implements RecorderService {
+  FakeRecorder({this.permission = true});
+
+  bool permission;
+  String? path;
+  final calls = <String>[];
+  final levelCtrl = StreamController<double>.broadcast();
+  final interruptCtrl = StreamController<void>.broadcast();
+
+  @override
+  Future<bool> hasPermission() async => permission;
+
+  @override
+  Future<void> start(String path, AudioQuality quality) async {
+    calls.add('start');
+    this.path = path;
+    // Sync I/O keeps widget tests deterministic under fake async.
+    File(path).parent.createSync(recursive: true);
+    File(path).writeAsBytesSync(List.filled(8 * 1024, 7));
+  }
+
+  @override
+  Future<void> pause() async => calls.add('pause');
+  @override
+  Future<void> resume() async => calls.add('resume');
+  @override
+  Future<String?> stop() async {
+    calls.add('stop');
+    return path;
+  }
+
+  @override
+  Future<void> cancel() async {
+    calls.add('cancel');
+    final p = path;
+    if (p != null && File(p).existsSync()) File(p).deleteSync();
+  }
+
+  @override
+  Stream<double> levels() => levelCtrl.stream;
+  @override
+  Stream<void> interruptions() => interruptCtrl.stream;
+  @override
+  Future<void> dispose() async {}
+}
+
+class FakeAudioBackend implements AudioBackend {
+  final calls = <String>[];
+  final _pos = StreamController<Duration>.broadcast();
+  final _playing = StreamController<bool>.broadcast();
+  final _done = StreamController<void>.broadcast();
+
+  @override
+  Future<Duration?> load(String path) async {
+    calls.add('load ${path.split('/').last}');
+    return const Duration(seconds: 3);
+  }
+
+  @override
+  Future<void> play() async => calls.add('play');
+  @override
+  Future<void> pause() async => calls.add('pause');
+  @override
+  Future<void> stop() async => calls.add('stop');
+  @override
+  Future<void> seek(Duration position) async => calls.add('seek');
+  @override
+  Future<void> setSpeed(double speed) async => calls.add('speed $speed');
+  @override
+  Stream<Duration> get positions => _pos.stream;
+  @override
+  Stream<bool> get playingChanges => _playing.stream;
+  @override
+  Stream<void> get completions => _done.stream;
+  @override
+  Future<void> dispose() async {}
+}

@@ -23,4 +23,5 @@ class SettingsRepository {
 
 abstract final class SettingsKeys {
   static const theme = 'theme';
+  static const audioQuality = 'audio_quality';
 }

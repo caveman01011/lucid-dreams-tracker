@@ -9,9 +9,18 @@ import 'package:lucidtracker/app/app.dart';
 import 'package:lucidtracker/app/providers.dart';
 import 'package:lucidtracker/core/storage/media_paths.dart';
 import 'package:lucidtracker/data/db/app_database.dart';
+import 'package:lucidtracker/features/playback/player_controller.dart';
+
+import 'fakes.dart';
 
 /// Pumps the whole app on an in-memory database and a temp media folder.
-Future<AppDatabase> pumpTestApp(WidgetTester tester, {DateTime? now}) async {
+Future<AppDatabase> pumpTestApp(
+  WidgetTester tester, {
+  DateTime Function()? clock,
+  DateTime? now,
+  FakeRecorder? recorder,
+  FakeAudioBackend? audio,
+}) async {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   final db = AppDatabase(NativeDatabase.memory());
   final dir = Directory.systemTemp.createTempSync('dreams_test');
@@ -21,7 +30,12 @@ Future<AppDatabase> pumpTestApp(WidgetTester tester, {DateTime? now}) async {
       overrides: [
         databaseProvider.overrideWithValue(db),
         mediaPathsProvider.overrideWithValue(MediaPaths(dir)),
+        if (clock != null) clockProvider.overrideWithValue(clock),
         if (now != null) clockProvider.overrideWithValue(() => now),
+        recorderFactoryProvider.overrideWithValue(
+          () => recorder ?? FakeRecorder(),
+        ),
+        audioBackendProvider.overrideWithValue(audio ?? FakeAudioBackend()),
       ],
       child: const DreamApp(),
     ),
