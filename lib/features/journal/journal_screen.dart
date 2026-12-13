@@ -152,9 +152,11 @@ class _Header extends ConsumerWidget {
     final nights = stats?.nights ?? 0;
     // Text on the sky gradient stays light in every theme.
     const onSky = Color(0xFFF2EAF5);
+    // Grow the sky with the user's text size so the greeting never clips.
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
     return SliverAppBar(
       pinned: true,
-      expandedHeight: 220,
+      expandedHeight: 220 + (textScale - 1).clamp(0, 2) * 90,
       backgroundColor: Theme.of(context).colorScheme.surface,
       actions: [
         IconButton(

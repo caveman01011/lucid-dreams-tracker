@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dusk sky gradient (design system skyDusk), top to bottom. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:startColor="#3B3778"
+        android:centerColor="#B086B8"
+        android:endColor="#F7B38F"
+        android:type="linear" />
+</shape>
