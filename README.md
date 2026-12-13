@@ -10,6 +10,7 @@ app-private local storage. There is no account, no server and no cloud database.
 - [Design system](docs/DESIGN_SYSTEM.md): colors, type, components, widget visuals
 - [Dreams JSON format](docs/BACKUP_FORMAT.md): the open export/backup format
 - [Widgets](docs/WIDGETS.md): home-screen widget setup (one Xcode step on iOS) and testing
+- [Release checklist](docs/RELEASE.md): signing, store listing, privacy answers, TestFlight and Play internal
 
 ## Develop
 

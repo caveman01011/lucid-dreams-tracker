@@ -126,52 +126,67 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     return Scaffold(
       body: DecoratedBox(
         decoration: BoxDecoration(gradient: dream.sky),
-        child: SafeArea(
-          child: Column(
-            children: [
-              Align(
-                alignment: Alignment.topRight,
-                child: TextButton(
-                  style: TextButton.styleFrom(foregroundColor: onSky),
-                  onPressed: _finish,
-                  child: const Text('Skip'),
+        // A night scrim keeps light text readable over the bright lower
+        // part of the sky gradient (WCAG AA contrast).
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0x330B0A1F), Color(0xB30B0A1F)],
+            ),
+          ),
+          child: SafeArea(
+            child: Column(
+              children: [
+                Align(
+                  alignment: Alignment.topRight,
+                  child: TextButton(
+                    style: TextButton.styleFrom(foregroundColor: onSky),
+                    onPressed: _finish,
+                    child: const Text('Skip'),
+                  ),
                 ),
-              ),
-              Expanded(
-                child: PageView(
-                  controller: _pages,
-                  onPageChanged: (i) => setState(() => _page = i),
-                  children: pages,
+                Expanded(
+                  child: PageView(
+                    controller: _pages,
+                    onPageChanged: (i) => setState(() => _page = i),
+                    children: pages,
+                  ),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(Space.xl),
-                child: Row(
-                  children: [
-                    for (var i = 0; i < pages.length; i++)
-                      Container(
-                        width: 8,
-                        height: 8,
-                        margin: const EdgeInsets.only(right: 6),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: onSky.withValues(alpha: i == _page ? 1 : 0.35),
+                Padding(
+                  padding: const EdgeInsets.all(Space.xl),
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < pages.length; i++)
+                        Container(
+                          width: 8,
+                          height: 8,
+                          margin: const EdgeInsets.only(right: 6),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: onSky.withValues(
+                              alpha: i == _page ? 1 : 0.35,
+                            ),
+                          ),
+                        ),
+                      const Spacer(),
+                      FilledButton(
+                        onPressed: _page == pages.length - 1
+                            ? _finish
+                            : () => _pages.nextPage(
+                                duration: MotionDurations.medium,
+                                curve: Curves.easeOutCubic,
+                              ),
+                        child: Text(
+                          _page == pages.length - 1 ? 'Start' : 'Next',
                         ),
                       ),
-                    const Spacer(),
-                    FilledButton(
-                      onPressed: _page == pages.length - 1
-                          ? _finish
-                          : () => _pages.nextPage(
-                              duration: MotionDurations.medium,
-                              curve: Curves.easeOutCubic,
-                            ),
-                      child: Text(_page == pages.length - 1 ? 'Start' : 'Next'),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
