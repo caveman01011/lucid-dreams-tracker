@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'reality_check_catalog.dart';
 import 'reality_check_config.dart';
 import 'reality_check_platform.dart';
 
@@ -91,6 +92,15 @@ class RealityChecksController extends Notifier<RealityChecksState> {
           : ({...state.config.triggers}..remove(trigger)),
     ),
   );
+
+  /// Keeps at least one check selected.
+  Future<void> setCheck(RealityCheckKind kind, bool on) {
+    final next = on
+        ? {...state.config.checks, kind}
+        : ({...state.config.checks}..remove(kind));
+    if (next.isEmpty) return Future.value();
+    return update(state.config.copyWith(checks: next));
+  }
 
   Future<void> openListenerSettings() => _platform.openListenerSettings();
 

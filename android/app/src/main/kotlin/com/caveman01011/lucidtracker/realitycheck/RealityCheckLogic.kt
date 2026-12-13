@@ -29,10 +29,35 @@ data class RealityCheckConfig(
     val windowEndMinute: Int = 21 * 60,
     val cooldownMinutes: Int = 30,
     val dailyCap: Int = DEFAULT_DAILY_CAP,
+    /** Keys of the checks the user practises (Dart `RealityCheckKind`). */
+    val checks: List<String> = DEFAULT_CHECKS,
 ) {
     companion object {
         const val DEFAULT_DAILY_CAP = 12
         const val MAX_RANDOM_PER_DAY = 10
+        val DEFAULT_CHECKS = listOf("hands", "nose", "palm")
+    }
+}
+
+/**
+ * Reminder text for each check, said as if it will work (the check only
+ * helps if you expect to be dreaming). Mirrors Dart `RealityCheckKind.how`.
+ */
+object CheckPrompts {
+    private val HOW = linkedMapOf(
+        "hands" to "Palms up. Count your fingers and expect them to look wrong.",
+        "nose" to "Pinch your nose shut and try to breathe. Expect the air to come through.",
+        "palm" to "Gently push a finger into your other palm. Expect it to go through.",
+        "gravity" to "Think \"if this is a dream, I can float\", push off gently and expect to rise.",
+        "change" to "Look at something and expect it to change colour or shape when you will it.",
+        "switch" to "Flip a light switch. Expect the light not to change.",
+        "reading" to "Read some text, look away, read it again. Expect it to have changed.",
+    )
+
+    /** The [counter]-th prompt, rotating through the user's checks. */
+    fun pick(checks: List<String>, counter: Int): String {
+        val known = checks.filter { it in HOW }.ifEmpty { RealityCheckConfig.DEFAULT_CHECKS }
+        return HOW.getValue(known[Math.floorMod(counter, known.size)])
     }
 }
 

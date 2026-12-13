@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'reality_check_catalog.dart';
 import 'reality_check_config.dart';
 import 'reality_checks_controller.dart';
 
@@ -46,8 +47,9 @@ class _RealityChecksScreenState extends ConsumerState<RealityChecksScreen> {
                   padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
                   child: Text(
                     'A reality check is a moment where you ask "Am I '
-                    'dreaming?" and test it. Do it often while awake and '
-                    'the habit follows you into your dreams.',
+                    'dreaming?", really question it, and test it expecting '
+                    'it to work. Do it often while awake and the habit '
+                    'follows you into your dreams.',
                   ),
                 ),
                 SwitchListTile.adaptive(
@@ -62,6 +64,32 @@ class _RealityChecksScreenState extends ConsumerState<RealityChecksScreen> {
                     onPressed: controller.requestNotifications,
                   ),
                 if (config.enabled) ...[
+                  const _Header('My reality checks'),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final k in RealityCheckKind.values)
+                          FilterChip(
+                            avatar: Icon(k.icon),
+                            label: Text(k.reliable ? k.label : '${k.label} *'),
+                            selected: config.checks.contains(k),
+                            onSelected: (on) => controller.setCheck(k, on),
+                          ),
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    child: Text(
+                      'Pick 2 or 3, including at least one that needs nothing '
+                      'around you, like your hands. * Less reliable: switches '
+                      'and text sometimes work normally in dreams.',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
                   const _Header('When something happens'),
                   if (s.status.triggersSupported) ...[
                     for (final t in RealityTrigger.values)

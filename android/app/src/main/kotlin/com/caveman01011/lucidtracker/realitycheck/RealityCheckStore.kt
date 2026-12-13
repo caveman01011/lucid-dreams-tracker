@@ -21,6 +21,9 @@ class RealityCheckStore(context: Context) {
         windowStartMinute = prefs.getInt(K_START, 10 * 60),
         windowEndMinute = prefs.getInt(K_END, 21 * 60),
         cooldownMinutes = prefs.getInt(K_COOLDOWN, 30),
+        checks = prefs.getString(K_CHECKS, null)
+            ?.split(',')?.filter { it.isNotBlank() }
+            ?.ifEmpty { null } ?: RealityCheckConfig.DEFAULT_CHECKS,
     )
 
     fun save(config: RealityCheckConfig) {
@@ -31,6 +34,7 @@ class RealityCheckStore(context: Context) {
             .putInt(K_START, config.windowStartMinute)
             .putInt(K_END, config.windowEndMinute)
             .putInt(K_COOLDOWN, config.cooldownMinutes)
+            .putString(K_CHECKS, config.checks.joinToString(","))
             .apply()
     }
 
@@ -58,9 +62,9 @@ class RealityCheckStore(context: Context) {
             .apply()
     }
 
-    /** Rotates through the prompts so the same one doesn't repeat. */
-    fun nextPromptIndex(size: Int): Int {
-        val i = Math.floorMod(prefs.getInt(K_PROMPT, 0), size)
+    /** A counter that rotates through the user's checks. */
+    fun nextPromptCounter(): Int {
+        val i = prefs.getInt(K_PROMPT, 0)
         prefs.edit().putInt(K_PROMPT, i + 1).apply()
         return i
     }
@@ -72,6 +76,7 @@ class RealityCheckStore(context: Context) {
         const val K_START = "window_start"
         const val K_END = "window_end"
         const val K_COOLDOWN = "cooldown"
+        const val K_CHECKS = "checks"
         const val K_SEED = "seed"
         const val K_LAST_FIRED = "last_fired"
         const val K_FIRED_DAY = "fired_day"

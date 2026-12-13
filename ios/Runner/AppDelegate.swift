@@ -35,14 +35,17 @@ final class RealityCheckBridge: NSObject, FlutterPlugin, UNUserNotificationCente
   private static let maxPending = 40
   private static let link = "lucidtracker://reality-check"
 
-  private static let prompts = [
-    "Are you dreaming? Look at your hands and count your fingers.",
-    "Read some text, look away, read it again. Did it change?",
-    "Pinch your nose and try to breathe through it.",
-    "Try to push a finger through your palm.",
-    "How did you get here? Remember the last few minutes.",
-    "Check a clock twice. Is the time stable?",
+  /// Mirrors Dart `RealityCheckKind.how`. Phrased as if the check will work.
+  private static let prompts: [String: String] = [
+    "hands": "Palms up. Count your fingers and expect them to look wrong.",
+    "nose": "Pinch your nose shut and try to breathe. Expect the air to come through.",
+    "palm": "Gently push a finger into your other palm. Expect it to go through.",
+    "gravity": "Think \"if this is a dream, I can float\", push off gently and expect to rise.",
+    "change": "Look at something and expect it to change colour or shape when you will it.",
+    "switch": "Flip a light switch. Expect the light not to change.",
+    "reading": "Read some text, look away, read it again. Expect it to have changed.",
   ]
+  private static let defaultChecks = ["hands", "nose", "palm"]
 
   private let center = UNUserNotificationCenter.current()
   private weak var previousDelegate: UNUserNotificationCenterDelegate?
@@ -183,11 +186,13 @@ final class RealityCheckBridge: NSObject, FlutterPlugin, UNUserNotificationCente
 
   private func content() -> UNMutableNotificationContent {
     let defaults = UserDefaults.standard
-    let index = defaults.integer(forKey: Self.promptKey) % Self.prompts.count
-    defaults.set(index + 1, forKey: Self.promptKey)
+    let chosen = (config()["checks"] as? [String] ?? []).filter { Self.prompts[$0] != nil }
+    let checks = chosen.isEmpty ? Self.defaultChecks : chosen
+    let counter = defaults.integer(forKey: Self.promptKey)
+    defaults.set(counter + 1, forKey: Self.promptKey)
     let content = UNMutableNotificationContent()
-    content.title = "Reality check"
-    content.body = Self.prompts[index]
+    content.title = "Am I dreaming?"
+    content.body = Self.prompts[checks[counter % checks.count]] ?? ""
     content.sound = .default
     content.threadIdentifier = "reality-checks"
     content.userInfo = ["link": Self.link]

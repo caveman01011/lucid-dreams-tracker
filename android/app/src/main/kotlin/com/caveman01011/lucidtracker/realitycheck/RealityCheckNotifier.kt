@@ -17,15 +17,6 @@ object RealityCheckNotifier {
     private const val NOTIFICATION_ID = 4201
     private const val TIMEOUT_MS = 15 * 60_000L
 
-    private val PROMPTS = listOf(
-        "Are you dreaming? Look at your hands and count your fingers.",
-        "Read some text, look away, read it again. Did it change?",
-        "Pinch your nose and try to breathe through it.",
-        "Try to push a finger through your palm.",
-        "How did you get here? Remember the last few minutes.",
-        "Check a clock twice. Is the time stable?",
-    )
-
     /** Fires if the gate allows it. Returns true if a notification was posted. */
     fun fireIfAllowed(context: Context, store: RealityCheckStore, nowMillis: Long = System.currentTimeMillis()): Boolean {
         val zone = ZoneId.systemDefault()
@@ -55,10 +46,10 @@ object RealityCheckNotifier {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val text = PROMPTS[store.nextPromptIndex(PROMPTS.size)]
+        val text = CheckPrompts.pick(store.config().checks, store.nextPromptCounter())
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_reality_check)
-            .setContentTitle("Reality check")
+            .setContentTitle("Am I dreaming?")
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)

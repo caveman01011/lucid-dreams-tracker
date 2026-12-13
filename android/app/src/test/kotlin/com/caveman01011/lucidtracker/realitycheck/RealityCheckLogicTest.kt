@@ -88,3 +88,18 @@ class RealityCheckLogicTest {
         assertNull(RandomSlots.next(c.copy(randomPerDay = 0), 7, morning, zone))
     }
 }
+
+class CheckPromptsTest {
+    @Test fun rotatesThroughChosenChecks() {
+        val chosen = listOf("nose", "gravity")
+        val first = CheckPrompts.pick(chosen, 0)
+        val second = CheckPrompts.pick(chosen, 1)
+        assertTrue(first.contains("nose"))
+        assertTrue(second.contains("float"))
+        assertEquals(first, CheckPrompts.pick(chosen, 2))
+    }
+
+    @Test fun unknownKeysFallBackToDefaults() {
+        assertTrue(CheckPrompts.pick(listOf("telepathy"), 0).contains("fingers"))
+    }
+}

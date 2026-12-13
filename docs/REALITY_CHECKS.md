@@ -13,6 +13,38 @@ The owner's ask: tie the reminder to events that already interrupt the user's da
 especially **incoming calls, WhatsApp messages and SMS**. Each time one arrives, the app
 nudges: "Reality check. Are you dreaming?"
 
+### 1.1 How a good reality check works
+
+From the reality-check tutorial the owner shared (DreamViews, "Reality Check Tutorial"):
+
+1. **Awareness question first.** "Am I dreaming?", asked for real, while taking seriously
+   that this could be a dream. The question and the questioning matter more than the check.
+2. **Question the moment.** Does anything feel strange? How did I get here, what was I doing
+   two hours ago? Do I know what day it is? Does this place look the way I remember it?
+3. **Do 2 or 3 checks, expecting them to work.** Most reliable: look at your hands and count
+   your fingers, nose plug, finger through palm, float (gravity), try to change something.
+   Less reliable: light switches and reading text, which sometimes behave normally in
+   dreams and need an object nearby. Mix in at least one check that needs nothing around you.
+4. **End with the mantra**, never with "I'm awake": "Next time I'm dreaming, I realize I'm
+   dreaming." Concluding "I'm awake" becomes a habit that carries into dreams too.
+5. **Mindful, not mechanical.** As often as you remember, from a few times an hour to a few
+   times a day, but a check done as a chore doesn't help. That's why the cooldown exists.
+
+Reminder sources the tutorial lists, and what the app can do with them:
+
+| Source | In the app |
+|---|---|
+| Phone calls, messages | Android triggers (§2). |
+| Hourly beeps, timers | Random reminders in active hours. |
+| Activities (doors, restroom, drinks, a colour) | The phone can't sense these. Follow-up: a "my own triggers" list the prompt screen reminds you of. |
+| Dream signs | Follow-up: tie reminders to the dream signs feature (SPEC P1), using the user's own recurring signs as reminder text. |
+
+How this shapes the build: the notification title is the awareness question ("Am I
+dreaming?") and the body is one of **the user's chosen checks**, phrased as if it will work
+("Pinch your nose shut and try to breathe. Expect the air to come through."), rotating through
+them. Tapping it opens a prompt screen that walks through steps 1 to 4 and closes with
+**Done**, with no "I'm awake" answer anywhere.
+
 ## 2. What each platform allows
 
 ### Android: feasible, with one special-access permission
@@ -78,10 +110,12 @@ exact idea can't ship on iOS. Two good substitutes:
   Without this, a busy group chat would spam the user and the habit would stop working.
 - **Quiet hours**: none outside the active window, and none while the phone is in a Do Not
   Disturb mode that hides our channel (the OS handles that).
-- **Prompt text** rotates through a few checks: "Are you dreaming? Look at your hands.",
-  "Read this twice. Did it change?", "Try to push a finger through your palm."
-- The reminder notification opens the app to a small **Reality check** screen (P1 stretch:
-  log "Did a check" to show a daily count).
+- **My reality checks**: chips for the seven checks in §1.1 (hands, nose plug, finger through
+  palm, float, change something, light switch*, read twice*; * = less reliable). Defaults to
+  hands, nose plug and palm, at least one must stay selected. Reminders rotate through them.
+- The reminder opens the app to the **Am I dreaming?** screen: questions about the moment,
+  the chosen checks with how to do them, then the mantra and a **Done** button (P1 stretch:
+  log each completed check to show a daily count).
 
 **Permission flow (Android)**
 

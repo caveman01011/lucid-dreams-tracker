@@ -5,6 +5,8 @@
 /// starting Flutter. This class mirrors them for the settings screen.
 library;
 
+import 'reality_check_catalog.dart';
+
 /// Incoming events that can prompt a reality check (Android only).
 enum RealityTrigger {
   calls('calls', 'Phone calls', 'Incoming and missed calls, any calling app'),
@@ -41,6 +43,7 @@ class RealityCheckConfig {
     this.windowStartMinute = 10 * 60,
     this.windowEndMinute = 21 * 60,
     this.cooldownMinutes = 30,
+    this.checks = RealityCheckKind.defaults,
   });
 
   /// Defaults applied the first time the user turns the feature on.
@@ -56,6 +59,9 @@ class RealityCheckConfig {
   final int windowEndMinute;
   final int cooldownMinutes;
 
+  /// The checks the user practises. Reminders rotate through them.
+  final Set<RealityCheckKind> checks;
+
   RealityCheckConfig copyWith({
     bool? enabled,
     Set<RealityTrigger>? triggers,
@@ -63,6 +69,7 @@ class RealityCheckConfig {
     int? windowStartMinute,
     int? windowEndMinute,
     int? cooldownMinutes,
+    Set<RealityCheckKind>? checks,
   }) => RealityCheckConfig(
     enabled: enabled ?? this.enabled,
     triggers: triggers ?? this.triggers,
@@ -70,6 +77,7 @@ class RealityCheckConfig {
     windowStartMinute: windowStartMinute ?? this.windowStartMinute,
     windowEndMinute: windowEndMinute ?? this.windowEndMinute,
     cooldownMinutes: cooldownMinutes ?? this.cooldownMinutes,
+    checks: checks ?? this.checks,
   );
 
   Map<String, Object> toMap() => {
@@ -79,6 +87,7 @@ class RealityCheckConfig {
     'windowStartMinute': windowStartMinute,
     'windowEndMinute': windowEndMinute,
     'cooldownMinutes': cooldownMinutes,
+    'checks': [for (final c in checks) c.key],
   };
 
   factory RealityCheckConfig.fromMap(Map<Object?, Object?> m) {
@@ -95,7 +104,17 @@ class RealityCheckConfig {
       windowStartMinute: intOr('windowStartMinute', 600).clamp(0, 1439),
       windowEndMinute: intOr('windowEndMinute', 1260).clamp(0, 1439),
       cooldownMinutes: intOr('cooldownMinutes', 30),
+      checks: _checksFrom(m['checks']),
     );
+  }
+
+  static Set<RealityCheckKind> _checksFrom(Object? raw) {
+    final checks = {
+      for (final k in (raw as List?) ?? const [])
+        if (k is String && RealityCheckKind.fromKey(k) != null)
+          RealityCheckKind.fromKey(k)!,
+    };
+    return checks.isEmpty ? RealityCheckKind.defaults : checks;
   }
 
   @override
@@ -107,7 +126,9 @@ class RealityCheckConfig {
       other.randomPerDay == randomPerDay &&
       other.windowStartMinute == windowStartMinute &&
       other.windowEndMinute == windowEndMinute &&
-      other.cooldownMinutes == cooldownMinutes;
+      other.cooldownMinutes == cooldownMinutes &&
+      other.checks.length == checks.length &&
+      other.checks.containsAll(checks);
 
   @override
   int get hashCode => Object.hash(
@@ -117,6 +138,7 @@ class RealityCheckConfig {
     windowStartMinute,
     windowEndMinute,
     cooldownMinutes,
+    Object.hashAllUnordered(checks),
   );
 }
 

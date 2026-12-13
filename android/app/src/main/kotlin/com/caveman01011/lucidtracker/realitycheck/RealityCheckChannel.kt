@@ -104,6 +104,7 @@ object RealityCheckChannel {
         "windowStartMinute" to c.windowStartMinute,
         "windowEndMinute" to c.windowEndMinute,
         "cooldownMinutes" to c.cooldownMinutes,
+        "checks" to c.checks,
     )
 
     private fun fromMap(m: Map<String, Any?>): RealityCheckConfig = RealityCheckConfig(
@@ -115,5 +116,7 @@ object RealityCheckChannel {
         windowStartMinute = ((m["windowStartMinute"] as? Number)?.toInt() ?: 600).coerceIn(0, 1439),
         windowEndMinute = ((m["windowEndMinute"] as? Number)?.toInt() ?: 1260).coerceIn(0, 1439),
         cooldownMinutes = ((m["cooldownMinutes"] as? Number)?.toInt() ?: 30).coerceIn(5, 24 * 60),
+        checks = (m["checks"] as? List<*>).orEmpty().filterIsInstance<String>()
+            .ifEmpty { RealityCheckConfig.DEFAULT_CHECKS },
     )
 }

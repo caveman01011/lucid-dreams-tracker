@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucidtracker/app/deep_links.dart';
+import 'package:lucidtracker/features/reality_checks/reality_check_catalog.dart';
 import 'package:lucidtracker/features/reality_checks/reality_check_config.dart';
 import 'package:lucidtracker/features/reality_checks/reality_check_platform.dart';
+import 'package:lucidtracker/features/reality_checks/reality_check_prompt_screen.dart';
 import 'package:lucidtracker/features/reality_checks/reality_checks_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -41,6 +43,10 @@ class FakeRealityPlatform extends RealityCheckPlatform {
 }
 
 Future<void> pumpScreen(WidgetTester tester, FakeRealityPlatform fake) async {
+  // Tall enough that the whole settings list is built.
+  tester.view.physicalSize = const Size(800, 3000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [realityCheckPlatformProvider.overrideWithValue(fake)],
@@ -60,6 +66,7 @@ void main() {
         windowStartMinute: 22 * 60,
         windowEndMinute: 60,
         cooldownMinutes: 60,
+        checks: {RealityCheckKind.gravity, RealityCheckKind.reading},
       );
       expect(RealityCheckConfig.fromMap(c.toMap()), c);
     });
@@ -75,6 +82,7 @@ void main() {
       expect(c.randomPerDay, RealityCheckConfig.maxRandomPerDay);
       expect(c.windowStartMinute, 0);
       expect(c.windowEndMinute, 21 * 60);
+      expect(c.checks, RealityCheckKind.defaults);
     });
   });
 
@@ -163,5 +171,49 @@ void main() {
     await pumpScreen(tester, fake);
     expect(find.text('Phone calls'), findsNothing);
     expect(find.text('Not available on this phone'), findsOneWidget);
+  });
+
+  testWidgets('choosing checks keeps at least one', (tester) async {
+    final fake = FakeRealityPlatform(
+      config: RealityCheckConfig.starter.copyWith(
+        checks: {RealityCheckKind.hands},
+      ),
+    );
+    await pumpScreen(tester, fake);
+    await tester.tap(find.text('Float'));
+    await tester.pumpAndSettle();
+    expect(fake.config.checks, {
+      RealityCheckKind.hands,
+      RealityCheckKind.gravity,
+    });
+
+    await tester.tap(find.text('Float'));
+    await tester.tap(find.text('Look at your hands'));
+    await tester.pumpAndSettle();
+    expect(fake.config.checks, {RealityCheckKind.hands});
+  });
+
+  testWidgets('prompt walks through the checks and ends on the mantra', (
+    tester,
+  ) async {
+    final fake = FakeRealityPlatform(
+      config: RealityCheckConfig.starter.copyWith(
+        checks: {RealityCheckKind.nose, RealityCheckKind.change},
+      ),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [realityCheckPlatformProvider.overrideWithValue(fake)],
+        child: const MaterialApp(home: RealityCheckPromptScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Am I dreaming?'), findsOneWidget);
+    expect(find.text('Nose plug'), findsOneWidget);
+    expect(find.text('Change something'), findsOneWidget);
+    expect(find.text('Look at your hands'), findsNothing);
+    await tester.scrollUntilVisible(find.text(realityCheckMantra), 200);
+    expect(find.text(realityCheckMantra), findsOneWidget);
+    expect(find.textContaining("I'm awake"), findsNothing);
   });
 }
