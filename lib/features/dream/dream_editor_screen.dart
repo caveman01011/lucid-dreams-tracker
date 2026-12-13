@@ -14,6 +14,8 @@ import '../../data/db/app_database.dart';
 import '../../data/repositories/dream_repository.dart';
 import '../../models/enums.dart';
 import '../journal/journal_controller.dart';
+import '../playback/player_controller.dart';
+import '../playback/voice_note_player.dart';
 
 /// Dream detail and edit in one screen (spec §4.1 text flow, §4.2 detail;
 /// design system §7.3). There is no Save button: text autosaves after two
@@ -33,6 +35,7 @@ class _DreamEditorScreenState extends ConsumerState<DreamEditorScreen> {
   static const autosaveDelay = Duration(seconds: 2);
 
   late final DreamRepository _repo;
+  late final PlayerController _player;
   final _title = TextEditingController();
   final _body = TextEditingController();
   final _bodyFocus = FocusNode();
@@ -46,6 +49,7 @@ class _DreamEditorScreenState extends ConsumerState<DreamEditorScreen> {
   void initState() {
     super.initState();
     _repo = ref.read(dreamRepositoryProvider);
+    _player = ref.read(playerProvider.notifier);
     _id = widget.dreamId;
     if (_id == null) {
       _loaded = true;
@@ -109,6 +113,8 @@ class _DreamEditorScreenState extends ConsumerState<DreamEditorScreen> {
   @override
   void dispose() {
     _debounce?.cancel();
+    // Playback stops when leaving the dream (spec §4.3).
+    unawaited(_player.stop());
     // Leaving the screen always saves (spec §4.1), then drops an empty dream.
     final repo = _repo;
     final pending = _saveText();
@@ -247,6 +253,28 @@ class _DreamEditorScreenState extends ConsumerState<DreamEditorScreen> {
             textCapitalization: TextCapitalization.sentences,
             decoration: _bare(context, 'What did you dream?'),
           ),
+          const SizedBox(height: Space.md),
+          for (final (i, r) in (entry?.recordings ?? const []).indexed)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.sm),
+              child: VoiceNotePlayer(
+                recording: r,
+                index: i,
+                onDelete: () => _deleteRecording(r.id),
+              ),
+            ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: FilledButton.tonalIcon(
+              onPressed: _addVoiceNote,
+              icon: const Icon(Icons.mic_rounded),
+              label: Text(
+                (entry?.recordings.isEmpty ?? true)
+                    ? 'Add voice note'
+                    : 'Add another voice note',
+              ),
+            ),
+          ),
           const SizedBox(height: Space.lg),
           Wrap(
             spacing: Space.sm,
@@ -366,6 +394,41 @@ class _DreamEditorScreenState extends ConsumerState<DreamEditorScreen> {
     await _saveText();
     final id = await _ensureId();
     await _repo.setTags(id, [...current, name]);
+  }
+
+  Future<void> _addVoiceNote() async {
+    await _saveText();
+    final id = await _ensureId();
+    if (!mounted) return;
+    FocusScope.of(context).unfocus();
+    await context.push('/capture?mode=voice&autostart=1&dream=$id');
+  }
+
+  Future<void> _deleteRecording(String recordingId) async {
+    final ok = await showAdaptiveDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete this voice note?'),
+        content: const Text(
+          'The audio file is erased from this device right away.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    if (ref.read(playerProvider).recordingId == recordingId) {
+      await _player.stop();
+    }
+    await _repo.deleteRecording(recordingId);
   }
 
   Future<void> _delete() async {

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/storage/media_paths.dart';
 import '../data/db/app_database.dart';
 import '../data/repositories/dream_repository.dart';
+import '../features/capture/recorder_service.dart';
 
 /// Overridden in `main()` (and in tests with an in-memory database).
 final databaseProvider = Provider<AppDatabase>(
@@ -23,4 +24,13 @@ final dreamRepositoryProvider = Provider<DreamRepository>(
     media: ref.watch(mediaPathsProvider),
     clock: ref.watch(clockProvider),
   ),
+);
+
+/// Creates a recorder per capture session.
+final recorderFactoryProvider = Provider<RecorderService Function()>(
+  (ref) => RecordRecorderService.new,
+);
+
+final foregroundServiceProvider = Provider<RecordingForegroundService>(
+  (ref) => RecordingForegroundService(),
 );

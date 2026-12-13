@@ -47,3 +47,8 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // NotificationCompat / ServiceCompat for the recording foreground service.
+    implementation("androidx.core:core-ktx:1.15.0")
+}

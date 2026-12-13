@@ -256,6 +256,85 @@ class DreamRepository {
     return id;
   }
 
+  /// Attaches a finished voice note to [dreamId], or to a new dream for
+  /// today if [dreamId] is null. [relativePath] must already exist under the
+  /// media root. Returns the dream id.
+  Future<String> addRecording({
+    String? dreamId,
+    required String recordingId,
+    required String relativePath,
+    required int durationMs,
+    required int sizeBytes,
+    DateTime? createdAt,
+    String? title,
+  }) async {
+    final now = createdAt ?? _now();
+    return _db.transaction(() async {
+      final id = dreamId ?? _uuid.v4();
+      if (dreamId == null) {
+        await _db
+            .into(_db.dreams)
+            .insert(
+              DreamsCompanion.insert(
+                id: id,
+                dreamDate: defaultDreamDate(now),
+                createdAt: now,
+                updatedAt: now,
+                source: DreamSource.app,
+                title: Value(title),
+              ),
+            );
+      }
+      final maxIndex = _db.recordings.sortIndex.max();
+      final last =
+          await (_db.selectOnly(_db.recordings)
+                ..addColumns([maxIndex])
+                ..where(_db.recordings.dreamId.equals(id)))
+              .map((r) => r.read(maxIndex))
+              .getSingle();
+      await _db
+          .into(_db.recordings)
+          .insert(
+            RecordingsCompanion.insert(
+              id: recordingId,
+              dreamId: id,
+              relativePath: Value(relativePath),
+              durationMs: durationMs,
+              sizeBytes: sizeBytes,
+              sortIndex: (last ?? -1) + 1,
+              createdAt: now,
+            ),
+          );
+      await (_db.update(_db.dreams)..where((t) => t.id.equals(id))).write(
+        DreamsCompanion(updatedAt: Value(_now())),
+      );
+      return id;
+    });
+  }
+
+  /// Deletes one voice note immediately (spec §3.5: no trash for a single
+  /// recording; the UI asks for confirmation first).
+  Future<void> deleteRecording(String recordingId) async {
+    final rec = await (_db.select(
+      _db.recordings,
+    )..where((t) => t.id.equals(recordingId))).getSingleOrNull();
+    if (rec == null) return;
+    await _db.transaction(() async {
+      await (_db.delete(
+        _db.recordings,
+      )..where((t) => t.id.equals(recordingId))).go();
+      await (_db.update(_db.dreams)..where((t) => t.id.equals(rec.dreamId)))
+          .write(DreamsCompanion(updatedAt: Value(_now())));
+      await reindex(rec.dreamId);
+    });
+    final media = this.media;
+    final rel = rec.relativePath;
+    if (media != null && rel != null) {
+      final f = File(media.resolve(rel));
+      if (await f.exists()) await f.delete();
+    }
+  }
+
   /// Spec §3.1 validation: a dream needs text, a title, a recording or an
   /// attachment. Returns true if the dream was empty and has been removed.
   Future<bool> discardIfEmpty(String id) async {
