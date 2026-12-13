@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/storage/media_paths.dart';
 import '../data/db/app_database.dart';
+import '../data/repositories/dream_repository.dart';
 
 /// Overridden in `main()` (and in tests with an in-memory database).
 final databaseProvider = Provider<AppDatabase>(
@@ -15,3 +16,11 @@ final mediaPathsProvider = Provider<MediaPaths>(
 
 /// Injectable clock so date logic is testable.
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+final dreamRepositoryProvider = Provider<DreamRepository>(
+  (ref) => DreamRepository(
+    ref.watch(databaseProvider),
+    media: ref.watch(mediaPathsProvider),
+    clock: ref.watch(clockProvider),
+  ),
+);

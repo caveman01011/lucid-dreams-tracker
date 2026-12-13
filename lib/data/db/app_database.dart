@@ -42,10 +42,20 @@ class AppDatabase extends _$AppDatabase {
       await customStatement(
         'CREATE INDEX IF NOT EXISTS idx_recordings_dream ON recordings (dream_id, sort_index)',
       );
+      await createSearchIndex();
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
+  );
+
+  /// Full-text index over title, body, tags and transcripts (blueprint §3.2).
+  /// Kept in sync by `DreamRepository`, which re-indexes a dream on every
+  /// write inside the same transaction.
+  Future<void> createSearchIndex() => customStatement(
+    'CREATE VIRTUAL TABLE IF NOT EXISTS dreams_fts USING fts5('
+    'dream_id UNINDEXED, title, body, tags, transcripts, '
+    "tokenize = 'unicode61 remove_diacritics 2')",
   );
 
   /// Local storage only: the database lives in the app-private Application
