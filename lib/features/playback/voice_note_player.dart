@@ -10,6 +10,32 @@ import 'player_controller.dart';
 /// VoiceNotePlayer (design system §6.2): play button, scrubber, duration,
 /// speed (spec §4.2: 1× / 1.5× / 2×), and a menu for the recording.
 class VoiceNotePlayer extends ConsumerWidget {
+  /// Copies the original .m4a (no re-encoding) and saves or shares it
+  /// (spec §4.5.2).
+  Future<void> _download(
+    BuildContext context,
+    WidgetRef ref, {
+    required bool share,
+  }) async {
+    final exporter = ref.read(exportServiceProvider);
+    final gateway = ref.read(fileGatewayProvider);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final file = await exporter.exportVoiceNote(recording);
+      if (share) {
+        await gateway.share(file);
+      } else if (await gateway.save(file)) {
+        messenger.showSnackBar(
+          SnackBar(content: Text('Saved ${file.fileName}')),
+        );
+      }
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text('Couldn’t save: $e')));
+    } finally {
+      await exporter.cleanUp();
+    }
+  }
+
   const VoiceNotePlayer({
     super.key,
     required this.recording,
@@ -112,6 +138,22 @@ class VoiceNotePlayer extends ConsumerWidget {
                 onPressed: () => menu.isOpen ? menu.close() : menu.open(),
               ),
               menuChildren: [
+                MenuItemButton(
+                  leadingIcon: const Icon(Icons.save_alt_rounded),
+                  onPressed: available
+                      ? () => _download(context, ref, share: false)
+                      : null,
+                  child: Text(
+                    available ? 'Download .m4a' : 'Audio not included',
+                  ),
+                ),
+                MenuItemButton(
+                  leadingIcon: const Icon(Icons.ios_share_rounded),
+                  onPressed: available
+                      ? () => _download(context, ref, share: true)
+                      : null,
+                  child: const Text('Share .m4a'),
+                ),
                 MenuItemButton(
                   leadingIcon: const Icon(Icons.delete_outline_rounded),
                   onPressed: onDelete,
