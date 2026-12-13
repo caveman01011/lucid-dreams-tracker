@@ -1,0 +1,102 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+.board{background:var(--surface);color:var(--on-surface)}
+.cols{display:grid;grid-template-columns:1.1fr 1fr;gap:40px}
+.sec{background:var(--surface-low);border-radius:28px;padding:26px 28px;box-shadow:0 0 0 1px var(--outline-var)}
+.sec h3{font-family:var(--f-head);font-weight:400;font-size:32px;line-height:1}
+.sec .label{display:block;margin:6px 0 20px}
+.item{margin-bottom:18px}
+.item .w{font-family:'DM Mono';font-size:11px;color:var(--primary);letter-spacing:.6px;margin-bottom:8px;display:block}
+.flex{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border-radius:20px;box-shadow:inset 0 0 0 1px var(--outline);overflow:hidden;height:40px}
+.seg span{display:flex;align-items:center;gap:6px;padding:0 18px;font-size:14px;font-weight:600;border-right:1px solid var(--outline)}
+.seg span:last-child{border:none}.seg .on{background:var(--secondary-c);color:var(--on-secondary-c)}
+.search{height:52px;border-radius:26px;background:var(--surface-high);display:flex;align-items:center;gap:14px;padding:0 18px;color:var(--on-surface-var);font-size:15px;width:100%}
+.lt{display:flex;align-items:center;gap:14px;padding:10px 4px}
+.lt .t{font-size:16px}.lt .s{font-size:13px;color:var(--on-surface-var)}
+.sw{width:52px;height:32px;border-radius:16px;background:var(--primary);position:relative;margin-left:auto}
+.sw::after{content:"";position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:50%;background:var(--on-primary)}
+.slider{position:relative;height:44px;display:flex;align-items:center;width:100%}
+.slider .tr{height:16px;border-radius:8px;background:var(--secondary-c);flex:1;position:relative;overflow:hidden}
+.slider .tr i{position:absolute;inset:0 38% 0 0;background:var(--primary);border-radius:8px}
+.snack{background:var(--inverse,#F2EAF5);color:#211D3E;border-radius:8px;padding:14px 16px;display:flex;align-items:center;gap:16px;font-size:14px}
+.snack b{color:#5B4BA8;margin-left:auto}
+.dcard{background:var(--surface-c);border-radius:20px;padding:16px 18px;width:100%}
+.dcard .top{display:flex;justify-content:space-between;align-items:center}
+.dcard h4{font-family:var(--f-head);font-weight:400;font-size:24px;line-height:1.15;margin:8px 0 6px}
+.dcard p{font-size:14px;line-height:20px;color:var(--on-surface-var);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dcard .foot{display:flex;gap:8px;align-items:center;margin-top:12px}
+.thumb{width:44px;height:44px;border-radius:10px;background:var(--surface-high);display:grid;place-items:center;color:var(--on-surface-var);overflow:hidden}
+.wave{display:flex;align-items:center;gap:3px;height:32px}
+.wave i{width:3px;border-radius:2px;background:var(--on-surface-var)}
+.wave i.p{background:var(--tertiary)}
+.player{display:flex;align-items:center;gap:12px;background:var(--surface-high);border-radius:999px;padding:6px 16px 6px 6px}
+.player .pb{width:40px;height:40px;border-radius:50%;background:var(--tertiary);color:var(--on-tertiary);display:grid;place-items:center}
+.recrow{display:flex;gap:34px;align-items:flex-end}
+.recst{display:flex;flex-direction:column;align-items:center;gap:12px}
+.recwrap{position:relative;width:132px;height:132px;display:grid;place-items:center}
+.sketchgrid{display:flex;gap:10px}
+.sk{width:72px;height:72px;border-radius:12px;background:#F8F5FA;position:relative;overflow:hidden;box-shadow:0 0 0 1px var(--outline-var)}
+.add{width:72px;height:72px;border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--outline);display:grid;place-items:center;color:var(--on-surface-var)}
+.streak{display:flex;gap:6px}
+.streak b{width:14px;height:14px;border-radius:50%;background:var(--surface-highest)}
+.streak b.y{background:var(--meadow-x)}
+.streak b.l{background:conic-gradient(#F4A7B0,#F7C59A,#F3E39B,#B5DCA0,#9CC7EA,#B8A6E6,#F4A7B0)}
+</style></head><body>
+<div class="board dusk grain">
+ <div class="board-head"><h1>Components</h1><div class="meta">Left · stock Flutter Material 3, themed only<br>Right · the five custom widgets we must build</div></div>
+ <div class="cols">
+  <div class="sec">
+   <h3>Stock widgets</h3><span class="label">no subclassing · styled through ThemeData component themes</span>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 28px">
+   <div class="item"><span class="w">FilledButton · FilledButton.tonal · OutlinedButton · TextButton</span>
+    <div class="flex"><span class="btn filled"><span class="ms">check</span>Save dream</span><span class="btn tonal">Add sketch</span></div>
+    <div class="flex" style="margin-top:10px"><span class="btn outlined"><span class="ms">upload_file</span>Import JSON</span><span class="btn text">Skip</span></div></div>
+   <div class="item"><span class="w">FloatingActionButton · .extended</span>
+    <div class="flex"><span class="fab"><span class="ms">edit</span></span><span class="fab" style="width:auto;padding:0 20px;gap:10px;display:flex;align-items:center;font-weight:600;font-size:14px"><span class="ms">mic</span>Record</span></div></div>
+   <div class="item"><span class="w">FilterChip · InputChip (tags)</span>
+    <div class="flex"><span class="chip sel"><span class="ms" style="font-size:16px">check</span>Lucid</span><span class="chip"><i class="dot" style="background:var(--tag-vivid)"></i>Vivid</span><span class="chip"><i class="dot" style="background:var(--tag-recurring)"></i>Recurring</span><span class="chip"><i class="dot" style="background:var(--tag-nightmare)"></i>Nightmare</span></div></div>
+   <div class="item"><span class="w">SegmentedButton&lt;EntryMode&gt;</span>
+    <div class="seg"><span class="on"><span class="ms" style="font-size:18px">check</span>Voice</span><span>Text</span><span>Sketch</span></div></div>
+   <div class="item"><span class="w">SearchBar / SearchAnchor</span><div class="search"><span class="ms">search</span>Search dreams, places, people</div></div>
+   <div class="item"><span class="w">Slider (clarity 0–5, divisions: 10)</span><div class="slider"><div class="tr"><i></i></div></div></div>
+   <div class="item"><span class="w">ListTile + Switch (settings)</span><div class="lt"><span class="ms">bedtime</span><div><div class="t">Ember mode at wake-up</div><div class="s">05:00 – 08:00</div></div><span class="sw"></span></div></div>
+   <div class="item"><span class="w">SnackBar (floating) with undo</span><div class="snack">Dream saved · 2:31 voice note<b>UNDO</b></div></div>
+   </div>
+   <div class="item" style="margin:4px 0 0"><span class="w">NavigationBar · 3 destinations</span>
+    <div style="position:relative;height:80px;border-radius:20px;overflow:hidden"><div class="navbar" style="border-radius:20px">
+     <div class="navitem on"><span class="pill"><span class="ms fill">auto_stories</span></span>Journal</div>
+     <div class="navitem"><span class="pill"><span class="ms">calendar_month</span></span>Calendar</div>
+     <div class="navitem"><span class="pill"><span class="ms">insights</span></span>Recall</div></div></div></div>
+  </div>
+  <div class="sec">
+   <h3>Custom widgets</h3><span class="label">built on stock primitives · Material + InkWell + CustomPainter</span>
+   <div class="item"><span class="w">RecordButton · idle · recording · saved</span>
+    <div class="recrow">
+     <div class="recst"><div class="recwrap"><div class="rec" style="width:88px;height:88px"><span class="ms fill" style="font-size:42px">mic</span></div></div><span class="label">idle 88</span></div>
+     <div class="recst"><div class="recwrap"><span class="halo" style="inset:0"></span><span class="halo" style="inset:12px;opacity:.45"></span><div class="rec" style="width:88px;height:88px;background:radial-gradient(circle at 50% 35%,#FFE3D2,var(--rec-active))"><span class="ms fill" style="font-size:40px">stop</span></div></div><span class="label">recording · breath halo</span></div>
+     <div class="recst"><div class="recwrap"><div class="rec" style="width:88px;height:88px;background:var(--meadow-x)"><span class="ms" style="font-size:42px;color:#1F2A10">check</span></div></div><span class="label">saved · 600 ms</span></div>
+     <div class="recst"><div class="recwrap"><div class="rec" style="width:64px;height:64px"><span class="ms fill" style="font-size:32px">mic</span></div></div><span class="label">compact 64</span></div>
+    </div></div>
+   <div class="item"><span class="w">DreamCard (Card.filled + InkWell)</span>
+    <div class="dcard"><div class="top"><span class="vhs">THU 13 DEC · 05:42</span><span class="moons"><i class="moon f"></i><i class="moon f"></i><i class="moon f"></i><i class="moon h"></i><i class="moon"></i></span></div>
+    <h4>The road that ended in clouds</h4><p>A curved road on a cliff edge, a white sign that said DROP LIMIT with question marks. I knew I was dreaming when the clouds held my weight.</p>
+    <div class="foot"><span class="tag lucid-rainbow">✦ Lucid</span><span class="tag" style="--c:var(--tag-recurring)">Recurring</span><span style="margin-left:auto;display:flex;gap:6px;align-items:center;color:var(--on-surface-var);font-family:'DM Mono';font-size:12px"><span class="ms" style="font-size:18px">graphic_eq</span>2:31<span class="ms" style="font-size:18px;margin-left:8px">draw</span>2</span></div></div></div>
+   <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:24px">
+    <div class="item"><span class="w">VoiceNotePlayer · waveform</span><div class="player"><span class="pb"><span class="ms fill">play_arrow</span></span><div class="wave" id="wv"></div><span class="mono" style="font-size:12px;color:var(--on-surface-var)">0:58</span></div></div>
+    <div class="item"><span class="w">RecallStreak (dots)</span><div class="streak"><b class="y"></b><b class="y"></b><b class="l"></b><b class="y"></b><b></b><b class="y"></b><b class="y"></b><b class="y"></b><b class="l"></b><b class="y"></b></div></div>
+   </div>
+   <div class="item"><span class="w">SketchStrip · thumbnails + add</span>
+    <div class="sketchgrid">
+     <div class="sk"><svg viewBox="0 0 72 72"><path d="M8 52 Q 30 40 64 50" stroke="#2A55B0" stroke-width="2" fill="none"/><path d="M50 20 v26" stroke="#1A1B2E" stroke-width="2"/><rect x="42" y="12" width="16" height="10" fill="none" stroke="#1A1B2E" stroke-width="2"/></svg></div>
+     <div class="sk"><svg viewBox="0 0 72 72"><circle cx="36" cy="30" r="12" fill="none" stroke="#A4456A" stroke-width="2"/><path d="M10 56 Q36 44 62 56" stroke="#4F6E22" stroke-width="2" fill="none"/></svg></div>
+     <div class="sk"><svg viewBox="0 0 72 72"><path d="M14 50 v-14 h14 v14 M18 36 v-10 M24 36 v-10 M40 50 v-14 h14 v14 M44 36 v-10 M50 36 v-10" stroke="#1A1B2E" stroke-width="2" fill="none"/></svg></div>
+     <div class="add"><span class="ms">add</span></div>
+    </div></div>
+  </div>
+ </div>
+</div>
+<script>
+const w=document.getElementById('wv');let s=3;for(let i=0;i<34;i++){s=(s*9301+49297)%233280;const h=6+Math.round(24*Math.abs(Math.sin(i*.6))*(.5+s/466560));const b=document.createElement('i');b.style.height=h+'px';if(i<13)b.className='p';w.appendChild(b)}
+</script>
+</body></html>

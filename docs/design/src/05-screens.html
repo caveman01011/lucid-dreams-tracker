@@ -1,0 +1,143 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+.board{background:#100E22;color:#F2EAF5}
+.row{display:flex;justify-content:space-between;align-items:flex-start;margin-top:12px}
+.col{display:flex;flex-direction:column;align-items:center;gap:26px;zoom:.92}
+.cap{width:360px;text-align:center}
+.cap b{font-family:var(--f-head);font-weight:400;font-size:26px;display:block}
+.cap span{font-family:'DM Mono';font-size:12px;letter-spacing:1px;color:#B9B0D4;line-height:1.6;display:block;margin-top:6px}
+.hdr{position:relative;height:262px;background:var(--sky);padding:8px 20px 0;overflow:hidden}
+.hdr .script{font-size:30px;line-height:1.3;color:#FFE9EF;margin-top:10px}
+.hdr .display{font-size:46px;line-height:1;color:#fff;margin-top:10px}
+.hdr .sub{font-family:'DM Mono';font-size:11px;letter-spacing:1.4px;color:#EAE0FF;margin-top:6px}
+.hdr .hill{position:absolute;left:-20px;right:-20px;bottom:-78px;height:110px;border-radius:50%;background:var(--surface)}
+.hdr .streak{display:flex;gap:5px;margin-top:12px}
+.hdr .streak b{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.25)}
+.hdr .streak b.y{background:#fff}.hdr .streak b.l{background:conic-gradient(#F4A7B0,#F7C59A,#F3E39B,#B5DCA0,#9CC7EA,#B8A6E6,#F4A7B0)}
+.pad{padding:0 16px}
+.sh{font-family:'DM Mono';font-size:11px;letter-spacing:1.4px;color:var(--on-surface-var);margin:16px 4px 8px}
+.dc{background:var(--surface-c);border-radius:20px;padding:14px 16px;margin-bottom:10px}
+.dc .top{display:flex;justify-content:space-between;align-items:center}
+.dc h4{font-family:var(--f-head);font-weight:400;font-size:20px;margin:6px 0 4px;line-height:1.2}
+.dc p{font-size:13px;line-height:19px;color:var(--on-surface-var);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dc .foot{display:flex;gap:6px;margin-top:10px;align-items:center}
+.meta{margin-left:auto;display:flex;gap:4px;align-items:center;color:var(--on-surface-var);font-family:'DM Mono';font-size:11px}
+.meta .ms{font-size:16px}
+.efab{position:absolute;right:16px;bottom:96px;height:56px;border-radius:16px;padding:0 20px;display:flex;align-items:center;gap:10px;background:var(--tertiary);color:var(--on-tertiary);font-weight:600;font-size:15px;box-shadow:0 10px 24px -8px rgba(247,179,143,.6)}
+.appbar{height:64px;display:flex;align-items:center;gap:16px;padding:0 8px 0 16px}
+.appbar .t{font-family:var(--f-head);font-size:22px;flex:1}
+.appbar .ms{font-size:24px;color:var(--on-surface-var)}
+.wavebig{display:flex;align-items:center;justify-content:center;gap:3px;height:70px}
+.wavebig i{width:4px;border-radius:2px;background:var(--tertiary)}
+.field{border-radius:4px 4px 0 0;background:var(--surface-high);padding:8px 16px 8px;border-bottom:1px solid var(--on-surface-var)}
+.field small{font-size:12px;color:var(--primary)}
+.field div{font-size:16px}
+.player{display:flex;align-items:center;gap:10px;background:var(--surface-high);border-radius:999px;padding:6px 14px 6px 6px}
+.player .pb{width:36px;height:36px;border-radius:50%;background:var(--tertiary);color:var(--on-tertiary);display:grid;place-items:center}
+.player .wave{display:flex;align-items:center;gap:2px;height:26px;flex:1}
+.player .wave i{width:2.5px;border-radius:2px;background:var(--on-surface-var)}
+.player .wave i.p{background:var(--tertiary)}
+.sk{width:64px;height:64px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px var(--outline-var);display:grid;place-items:center}
+.drop{border-radius:4px;box-shadow:inset 0 0 0 1px var(--outline);height:48px;display:flex;align-items:center;padding:0 12px 0 14px;font-size:14px;justify-content:space-between;position:relative}
+.drop small{position:absolute;top:-8px;left:10px;background:var(--surface);padding:0 4px;font-size:11px;color:var(--on-surface-var)}
+.cb{width:18px;height:18px;border-radius:3px;background:var(--primary);display:grid;place-items:center;color:var(--on-primary);flex:none}
+.cb .ms{font-size:16px}
+.cb.off{background:none;box-shadow:inset 0 0 0 2px var(--on-surface-var)}
+.prog{height:4px;border-radius:2px;background:var(--secondary-c);overflow:hidden}.prog i{display:block;height:100%;width:62%;background:var(--primary)}
+</style></head><body>
+<div class="board grain">
+ <div class="board-head"><h1>Key screens</h1><div class="meta">Scaffold · NavigationBar · stock M3 throughout<br>custom: header sky, RecordButton, waveform, DreamCard</div></div>
+ <div class="row">
+
+ <!-- 1 JOURNAL -->
+ <div class="col"><div class="phone dusk">
+  <div class="hdr"><div class="statusbar" style="padding:0;color:#fff"><span class="mono">05:42</span><span><span class="ms">wifi</span> <span class="ms">battery_5_bar</span></span></div>
+   <div class="script">good morning, dreamer</div><div class="display">84 nights</div><div class="sub">RECALLED · 9 LUCID · 6-NIGHT STREAK</div>
+   <div class="streak"><b class="y"></b><b class="y"></b><b class="l"></b><b class="y"></b><b></b><b class="y"></b><b class="y"></b><b class="y"></b><b class="l"></b><b class="y"></b><b class="y"></b><b class="y"></b><b class="y"></b><b class="y"></b></div>
+   <div class="hill"></div></div>
+  <div class="pad">
+   <div class="search" style="height:48px;border-radius:24px;background:var(--surface-high);display:flex;align-items:center;gap:12px;padding:0 16px;color:var(--on-surface-var);font-size:14px;margin-top:-4px"><span class="ms">search</span>Search your dreams</div>
+   <div class="sh">TODAY</div>
+   <div class="dc"><div class="top"><span class="vhs">THU 13 DEC · 05:42</span><span class="moons"><i class="moon f"></i><i class="moon f"></i><i class="moon f"></i><i class="moon h"></i><i class="moon"></i></span></div>
+    <h4>The road that ended in clouds</h4><p>A curved road on a cliff edge, a white sign: DROP LIMIT ?????. I knew I was dreaming when the clouds held my weight.</p>
+    <div class="foot"><span class="tag lucid-rainbow">✦ Lucid</span><div class="meta"><span class="ms">graphic_eq</span>2:31<span class="ms" style="margin-left:6px">draw</span>2</div></div></div>
+   <div class="sh">THIS WEEK</div>
+   <div class="dc"><div class="top"><span class="vhs">TUE 11 DEC · 06:10</span><span class="moons"><i class="moon f"></i><i class="moon f"></i><i class="moon"></i><i class="moon"></i><i class="moon"></i></span></div>
+    <h4>Four chairs on the hill</h4><p>Pink sky, a white table, three tower blocks far away.</p>
+    <div class="foot"><span class="tag" style="--c:var(--tag-recurring)">Recurring</span><div class="meta"><span class="ms">notes</span>text</div></div></div>
+  </div>
+  <div class="efab"><span class="ms fill">mic</span>Record</div>
+  <div class="navbar"><div class="navitem on"><span class="pill"><span class="ms fill">auto_stories</span></span>Journal</div><div class="navitem"><span class="pill"><span class="ms">calendar_month</span></span>Calendar</div><div class="navitem"><span class="pill"><span class="ms">insights</span></span>Recall</div></div>
+ </div><div class="cap"><b>Journal</b><span>DUSK · HOME · SLIVERAPPBAR + SLIVERLIST<br>FAB = THE ONLY WARM OBJECT</span></div></div>
+
+ <!-- 2 RECORD -->
+ <div class="col"><div class="phone dusk" style="background:linear-gradient(180deg,var(--surface) 0%,#2A2550 70%,#4A3C6E 100%)">
+  <div class="statusbar"><span class="mono">05:42</span><span><span class="ms">wifi</span> <span class="ms">battery_5_bar</span></span></div>
+  <div class="appbar"><span class="ms">close</span><span class="t"></span><span class="vhs">● REC  AM 05:42:07</span></div>
+  <div style="text-align:center;margin-top:24px"><div class="script" style="font-size:30px;color:var(--secondary)">tell it while it's warm</div>
+   <div class="display" style="font-size:64px;margin-top:6px">01:12</div><div class="label" style="margin-top:4px">VOICE NOTE · M4A · AUTO-SAVING</div></div>
+  <div class="wavebig" id="wb" style="margin:34px 24px 0"></div>
+  <div style="display:grid;place-items:center;margin-top:44px;position:relative;height:200px">
+   <span class="halo" style="width:200px;height:200px;opacity:.18"></span><span class="halo" style="width:156px;height:156px;opacity:.36"></span>
+   <div class="rec" style="width:112px;height:112px;background:radial-gradient(circle at 50% 35%,#FFE3D2,var(--rec-active))"><span class="ms fill" style="font-size:48px">stop</span></div></div>
+  <div style="display:flex;justify-content:space-between;padding:26px 28px 0"><span class="btn text"><span class="ms">pause</span>Pause</span><span class="btn text"><span class="ms">edit_note</span>Add text</span></div>
+ </div><div class="cap"><b>Record</b><span>FULL-SCREEN ROUTE · OPENS FROM WIDGET<br>ONE TAP START · ONE TAP STOP + SAVE</span></div></div>
+
+ <!-- 3 DETAIL -->
+ <div class="col"><div class="phone daydream">
+  <div class="statusbar"><span class="mono">09:14</span><span><span class="ms">wifi</span> <span class="ms">battery_5_bar</span></span></div>
+  <div class="appbar"><span class="ms" style="color:var(--on-surface)">arrow_back</span><span class="t"></span><span class="ms">share</span><span class="ms">more_vert</span></div>
+  <div class="pad">
+   <span class="vhs" style="color:var(--tertiary);text-shadow:none">THU 13 DEC 2026 · 05:42</span>
+   <div class="head" style="font-size:30px;line-height:1.1;margin:6px 0 14px">The road that ended in clouds</div>
+   <div class="player"><span class="pb"><span class="ms fill">play_arrow</span></span><div class="wave" id="pw"></div><span class="mono" style="font-size:11px;color:var(--on-surface-var)">2:31</span></div>
+   <p style="font-size:16px;line-height:25px;margin:16px 2px">I was driving a curved road on a cliff edge. A white sign said <b>DROP LIMIT ?????</b> and beyond it was only cloud, like a sea. I knew I was dreaming when I stepped off and the clouds held my weight.</p>
+   <div class="label" style="margin:4px 2px 8px">TAGS</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip sel"><span class="ms" style="font-size:16px">check</span>Lucid</span><span class="chip sel"><span class="ms" style="font-size:16px">check</span>Recurring</span><span class="chip"><span class="ms" style="font-size:16px">add</span>Tag</span></div>
+   <div class="label" style="margin:16px 2px 8px">CLARITY</div>
+   <div style="display:flex;align-items:center;gap:12px"><span class="moons"><i class="moon f" style="width:18px;height:18px"></i><i class="moon f" style="width:18px;height:18px"></i><i class="moon f" style="width:18px;height:18px"></i><i class="moon h" style="width:18px;height:18px"></i><i class="moon" style="width:18px;height:18px"></i></span><span class="mono" style="font-size:12px;color:var(--on-surface-var)">3.5 / 5</span></div>
+   <div class="label" style="margin:16px 2px 8px">SKETCHES</div>
+   <div style="display:flex;gap:8px"><div class="sk"><svg width="56" height="56" viewBox="0 0 72 72"><path d="M8 52 Q 30 40 64 50" stroke="#2A55B0" stroke-width="2.5" fill="none"/><path d="M50 20 v26" stroke="#1A1B2E" stroke-width="2.5"/><rect x="42" y="12" width="16" height="10" fill="none" stroke="#1A1B2E" stroke-width="2.5"/></svg></div><div class="sk"><svg width="56" height="56" viewBox="0 0 72 72"><path d="M6 40 q10 -10 20 0 q10 -10 20 0 q10 -10 20 0" stroke="#78789A" stroke-width="2.5" fill="none"/></svg></div><div class="sk" style="background:none;box-shadow:inset 0 0 0 1.5px var(--outline)"><span class="ms" style="color:var(--on-surface-var)">add</span></div></div>
+  </div>
+ </div><div class="cap"><b>Dream detail</b><span>DAYDREAM (LIGHT) · EDIT IN PLACE<br>CHIPS, SLIDER-BACKED MOONS, SKETCH STRIP</span></div></div>
+
+ <!-- 4 IMPORT -->
+ <div class="col"><div class="phone dusk">
+  <div class="statusbar"><span class="mono">21:30</span><span><span class="ms">wifi</span> <span class="ms">battery_5_bar</span></span></div>
+  <div class="appbar"><span class="ms" style="color:var(--on-surface)">close</span><span class="t">Import dreams</span></div>
+  <div class="pad">
+   <div class="label" style="margin:0 2px 10px">STEP 2 OF 3 · MAP FIELDS</div>
+   <div class="prog" style="margin-bottom:18px"><i></i></div>
+   <div class="card" style="display:flex;gap:12px;align-items:center;padding:14px"><span class="ms" style="color:var(--primary);font-size:28px">data_object</span><div style="flex:1"><div style="font-weight:600;font-size:14px">keep-takeout.json</div><div class="mono" style="font-size:11px;color:var(--on-surface-var)">GOOGLE KEEP · 47 NOTES · 312 KB</div></div><span class="ms" style="color:var(--meadow-x)">check_circle</span></div>
+   <div style="display:flex;flex-direction:column;gap:18px;margin:22px 0 14px">
+    <div class="drop"><small>Title</small>title<span class="ms">arrow_drop_down</span></div>
+    <div class="drop"><small>Dream text</small>textContent<span class="ms">arrow_drop_down</span></div>
+    <div class="drop"><small>Date</small>userEditedTimestampUsec<span class="ms">arrow_drop_down</span></div>
+   </div>
+   <div class="label" style="margin:0 2px 6px">PREVIEW · 42 OF 47 LOOK LIKE DREAMS</div>
+   <div style="display:flex;flex-direction:column">
+    <div style="display:flex;gap:12px;align-items:center;padding:9px 2px"><span class="cb"><span class="ms">check</span></span><div style="flex:1;font-size:14px">Flying over the school<div class="mono" style="font-size:11px;color:var(--on-surface-var)">03 MAR 2025</div></div></div>
+    <div style="display:flex;gap:12px;align-items:center;padding:9px 2px"><span class="cb"><span class="ms">check</span></span><div style="flex:1;font-size:14px">Teeth falling out again<div class="mono" style="font-size:11px;color:var(--on-surface-var)">28 FEB 2025</div></div></div>
+    <div style="display:flex;gap:12px;align-items:center;padding:9px 2px;opacity:.7"><span class="cb off"></span><div style="flex:1;font-size:14px">Groceries: milk, eggs<div class="mono" style="font-size:11px;color:var(--on-surface-var)">27 FEB 2025 · SKIPPED</div></div></div>
+   </div>
+  </div>
+  <div style="position:absolute;left:16px;right:16px;bottom:24px;display:flex;gap:10px"><span class="btn outlined" style="flex:1;justify-content:center">Back</span><span class="btn filled" style="flex:2;justify-content:center">Import 42 dreams</span></div>
+ </div><div class="cap"><b>JSON import</b><span>FILE_PICKER → MAP → PREVIEW → DONE<br>DROPDOWNMENU · CHECKBOXLISTTILE</span></div></div>
+
+ <!-- 5 EMBER -->
+ <div class="col"><div class="phone ember">
+  <div class="statusbar"><span class="mono">05:41</span><span><span class="ms">wifi</span> <span class="ms">battery_5_bar</span></span></div>
+  <div style="text-align:center;margin-top:130px"><div class="script" style="font-size:34px;line-height:1.3;color:var(--primary)">you're awake.</div><div class="head" style="font-size:24px;margin-top:14px;color:var(--on-surface)">What do you remember?</div></div>
+  <div style="display:grid;place-items:center;margin-top:70px;position:relative;height:200px"><span class="halo" style="width:190px;height:190px;opacity:.15"></span><div class="rec" style="width:120px;height:120px"><span class="ms fill" style="font-size:52px">mic</span></div></div>
+  <div style="text-align:center;margin-top:24px" class="label">HOLD OR TAP · SCREEN STAYS DIM</div>
+  <div style="position:absolute;left:0;right:0;bottom:44px;display:flex;justify-content:center;gap:12px"><span class="btn tonal"><span class="ms">edit</span>Write</span><span class="btn tonal"><span class="ms">draw</span>Sketch</span></div>
+ </div><div class="cap"><b>Wake-up · Ember</b><span>OPTIONAL MORNING ENTRY · 05:00–08:00<br>RED-SHIFTED, LOWEST LUMINANCE</span></div></div>
+
+ </div>
+</div>
+<script>
+let s=5;const R=()=>{s=(s*9301+49297)%233280;return s/233280};
+const wb=document.getElementById('wb');for(let i=0;i<46;i++){const b=document.createElement('i');b.style.height=(8+60*Math.abs(Math.sin(i*.45))*(.35+.65*R()))+'px';b.style.opacity=i>38?.35:1;wb.appendChild(b)}
+const pw=document.getElementById('pw');for(let i=0;i<40;i++){const b=document.createElement('i');b.style.height=(4+20*Math.abs(Math.sin(i*.5))*(.4+.6*R()))+'px';if(i<14)b.className='p';pw.appendChild(b)}
+</script>
+</body></html>

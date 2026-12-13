@@ -1,0 +1,98 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+.board{background:#100E22;color:#F2EAF5}
+.wrap{display:grid;grid-template-columns:400px 1fr;gap:64px}
+.home{position:relative;width:380px;height:800px;border-radius:44px;overflow:hidden;box-shadow:0 0 0 10px #0b0a14,0 0 0 11px #2a2840,0 40px 80px -20px rgba(0,0,0,.55);
+ background:linear-gradient(180deg,#1E4FA8 0%,#3C86D0 46%,#9FC6EC 60%,#F6D7DE 67%,#B9BE8A 71%,#6E8A3A 77%,#4F6B2A 100%)}
+.home .cloud{position:absolute;border-radius:50%;filter:blur(14px);background:#FCE3EA;opacity:.9}
+.grid4{position:absolute;left:18px;right:18px;top:64px;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:78px;gap:14px 14px}
+.app{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.app i{width:54px;height:54px;border-radius:16px;display:block;background:rgba(255,255,255,.85)}
+/* widget surfaces */
+.w{border-radius:24px;overflow:hidden;position:relative;background:var(--surface-c);color:var(--on-surface);box-shadow:0 12px 30px -12px rgba(0,0,0,.45)}
+.w.sky{background:var(--sky)}
+.w .orb{border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#FFE3D2,var(--tertiary) 60%,#E48E6A);color:var(--on-tertiary);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 10px 22px -8px rgba(228,142,106,.7)}
+.daydream .w .orb,.w.daydream .orb{background:radial-gradient(circle at 50% 35%,#E9A27C,var(--tertiary) 70%);color:#fff}
+.w .act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:16px;background:var(--surface-high);font-size:12px;font-weight:500}
+.w .act .ms{font-size:22px;color:var(--primary)}
+.sizes{display:grid;grid-template-columns:auto auto;gap:34px 40px;align-content:start}
+.spec h3{font-family:var(--f-head);font-weight:400;font-size:28px;line-height:1}
+.spec .label{display:block;margin:6px 0 16px;line-height:1.6}
+.pair{display:flex;gap:18px;align-items:flex-start}
+.title-w{font-family:var(--f-display);font-size:20px;line-height:1}
+.dots{display:flex;gap:5px}.dots b{width:9px;height:9px;border-radius:50%;background:color-mix(in srgb,var(--on-surface) 22%,transparent)}
+.dots b.y{background:var(--meadow-x)}.dots b.l{background:conic-gradient(#F4A7B0,#F7C59A,#F3E39B,#B5DCA0,#9CC7EA,#B8A6E6,#F4A7B0)}
+.notes{margin-top:30px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.notes div{background:#17142D;border-radius:18px;padding:16px 18px;box-shadow:0 0 0 1px #2C2850;font-size:13.5px;line-height:1.55;color:#B9B0D4}
+.notes b{display:block;font-family:var(--f-head);font-weight:400;color:#F2EAF5;font-size:18px;margin-bottom:4px}
+</style></head><body>
+<div class="board grain">
+ <div class="board-head"><h1>Home-screen widgets</h1><div class="meta">Android 2×2 · 4×2 · 4×4 · iOS small · medium · large<br>every tap deep-links: dreams://record · /write · /sketch · /journal</div></div>
+ <div class="wrap">
+  <div class="home">
+   <div class="cloud" style="left:30px;top:150px;width:140px;height:40px"></div><div class="cloud" style="left:210px;top:120px;width:160px;height:46px;background:#F7C9B2"></div>
+   <div class="statusbar" style="color:#fff;padding:10px 26px 0"><span class="mono">05:42</span><span><span class="ms">wifi</span> <span class="ms">battery_5_bar</span></span></div>
+   <div class="grid4">
+    <!-- medium 4x2 -->
+    <div class="w dusk" style="grid-column:span 4;grid-row:span 2;padding:14px;display:grid;grid-template-columns:118px 1fr;gap:12px">
+     <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px"><div class="orb" style="width:84px;height:84px"><span class="ms fill" style="font-size:38px">mic</span></div><span class="label" style="opacity:.9">RECORD</span></div>
+     <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="title-w">6 nights</span><span class="vhs" style="font-size:10px">05:42</span></div>
+      <div class="dots"><b class="y"></b><b class="y"></b><b class="l"></b><b class="y"></b><b></b><b class="y"></b><b class="y"></b></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:1;margin-top:2px">
+       <div class="act"><span class="ms">edit</span>Write</div><div class="act"><span class="ms">draw</span>Sketch</div><div class="act"><span class="ms">auto_stories</span>Journal</div></div>
+     </div>
+    </div>
+    <div class="app"><i style="background:#F2EAF5"></i>Clock</div><div class="app"><i style="background:#FCD9DF"></i>Photos</div>
+    <!-- small 2x2 -->
+    <div class="w sky dusk" style="grid-column:span 2;grid-row:span 2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px">
+     <div class="orb" style="width:80px;height:80px"><span class="ms fill" style="font-size:36px">mic</span></div><span class="label" style="color:#1F1A44;opacity:1;font-weight:500">RECORD DREAM</span></div>
+    <div class="app"><i style="background:#9FC6EC"></i>Weather</div><div class="app"><i style="background:#F7B38F"></i>Music</div>
+   </div>
+   <div style="position:absolute;bottom:26px;left:26px;right:26px;height:72px;border-radius:28px;background:rgba(255,255,255,.28);backdrop-filter:blur(10px);display:flex;justify-content:space-around;align-items:center">
+    <i style="width:50px;height:50px;border-radius:15px;background:rgba(255,255,255,.9)"></i><i style="width:50px;height:50px;border-radius:15px;background:rgba(255,255,255,.9)"></i><i style="width:50px;height:50px;border-radius:15px;background:linear-gradient(135deg,#6F69B1,#F7B38F);position:relative"></i><i style="width:50px;height:50px;border-radius:15px;background:rgba(255,255,255,.9)"></i></div>
+  </div>
+
+  <div>
+   <div class="sizes">
+    <div class="spec"><h3>Small · 2×2</h3><span class="label">ONE ACTION · RECORD<br>~170 × 170 DP · TAP = START RECORDING</span>
+     <div class="pair">
+      <div class="w sky dusk" style="width:170px;height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px"><div class="orb" style="width:84px;height:84px"><span class="ms fill" style="font-size:38px">mic</span></div><span class="label" style="color:#1F1A44;opacity:1;font-weight:500">RECORD DREAM</span></div>
+      <div class="w sky daydream" style="width:170px;height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px"><div class="orb" style="width:84px;height:84px"><span class="ms fill" style="font-size:38px">mic</span></div><span class="label" style="color:#1F1A44;opacity:1;font-weight:500">RECORD DREAM</span></div>
+     </div></div>
+    <div class="spec"><h3>Large · 4×4</h3><span class="label">LAST DREAM + STREAK + ALL ACTIONS<br>~360 × 380 DP</span>
+     <div class="w dusk" style="width:360px;height:380px">
+      <div style="height:118px;background:var(--sky);padding:14px 16px;position:relative"><div class="script" style="font-size:24px;line-height:1.3;color:#FFE9EF">last night</div><div class="title-w" style="color:#fff;font-size:24px;margin-top:10px">The road that ended in clouds</div></div>
+      <div style="padding:12px 16px">
+       <div style="display:flex;justify-content:space-between;align-items:center"><span class="tag lucid-rainbow">✦ Lucid</span><span class="moons"><i class="moon f"></i><i class="moon f"></i><i class="moon f"></i><i class="moon h"></i><i class="moon"></i></span></div>
+       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><span class="label">6-NIGHT STREAK</span><div class="dots"><b class="y"></b><b class="y"></b><b class="l"></b><b class="y"></b><b></b><b class="y"></b><b class="y"></b></div></div>
+       <div style="display:grid;grid-template-columns:96px 1fr 1fr 1fr;gap:8px;height:104px;margin-top:16px">
+        <div style="display:grid;place-items:center"><div class="orb" style="width:84px;height:84px"><span class="ms fill" style="font-size:38px">mic</span></div></div>
+        <div class="act"><span class="ms">edit</span>Write</div><div class="act"><span class="ms">draw</span>Sketch</div><div class="act"><span class="ms">auto_stories</span>Journal</div></div>
+      </div></div></div>
+    <div class="spec" style="grid-column:span 2"><h3>Medium · 4×2</h3><span class="label">RECORD + WRITE · SKETCH · JOURNAL · STREAK · ~360 × 170 DP</span>
+     <div class="pair">
+      <div class="w daydream" style="width:360px;height:170px;padding:14px;display:grid;grid-template-columns:110px 1fr;gap:12px">
+       <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px"><div class="orb" style="width:80px;height:80px"><span class="ms fill" style="font-size:36px">mic</span></div><span class="label">RECORD</span></div>
+       <div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;align-items:center"><span class="title-w">6 nights</span><span class="vhs" style="font-size:10px;text-shadow:none">09:14</span></div>
+        <div class="dots"><b class="y"></b><b class="y"></b><b class="l"></b><b class="y"></b><b></b><b class="y"></b><b class="y"></b></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:1"><div class="act"><span class="ms">edit</span>Write</div><div class="act"><span class="ms">draw</span>Sketch</div><div class="act"><span class="ms">auto_stories</span>Journal</div></div></div>
+      </div>
+      <div class="w ember" style="width:360px;height:170px;padding:14px;display:grid;grid-template-columns:110px 1fr;gap:12px">
+       <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px"><div class="orb" style="width:80px;height:80px;background:radial-gradient(circle at 50% 35%,#FFC69A,var(--tertiary) 60%,#C8703A)"><span class="ms fill" style="font-size:36px">mic</span></div><span class="label">RECORD</span></div>
+       <div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;align-items:center"><span class="title-w">6 nights</span><span class="vhs" style="font-size:10px">05:42</span></div>
+        <div class="dots"><b class="y"></b><b class="y"></b><b class="l"></b><b class="y"></b><b></b><b class="y"></b><b class="y"></b></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:1"><div class="act"><span class="ms">edit</span>Write</div><div class="act"><span class="ms">draw</span>Sketch</div><div class="act"><span class="ms">auto_stories</span>Journal</div></div></div>
+      </div>
+     </div>
+     <span class="label" style="margin-top:12px">DAYDREAM · EMBER (AUTO 05:00–08:00 IF ENABLED)</span></div>
+   </div>
+   <div class="notes">
+    <div><b>Native, not Flutter</b>Widgets are Jetpack Glance (Android) and SwiftUI WidgetKit (iOS), fed by the home_widget package. Colours are copied from tokens.json, never computed at runtime.</div>
+    <div><b>Big targets</b>Record orb ≥ 80 dp, every action ≥ 48 dp. Sleepy thumbs miss. No text inputs on the widget.</div>
+    <div><b>Follows the app theme</b>Widget uses the scheme the user picked in-app (Dusk default). No Material You dynamic colour: the palette is the brand.</div>
+   </div>
+  </div>
+ </div>
+</div>
+</body></html>
