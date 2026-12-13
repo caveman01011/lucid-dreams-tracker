@@ -38,7 +38,7 @@ Existing journaling apps make this harder than it needs to be. They open slowly,
 |---|---|---|---|
 | Capture | Voice note, text entry, voice + text in one dream | Sketch attachment, photo attachment, on-device transcription | Wake-up "morning capture" alarm flow |
 | Journal | List, search, detail, edit, delete, favorites | Calendar view, tags filter, dream signs | Statistics dashboard |
-| Import / export | Google Keep (Takeout) JSON, app's own JSON backup, generic JSON | Plain text / Markdown export, ZIP backup including audio | Other apps (Evernote ENEX, Day One) |
+| Import / export | Import: Google Keep (Takeout) JSON, Dreams JSON (app format), generic JSON, full backup ZIP. Export: Dreams JSON, full backup ZIP. Download any voice note as `.m4a` | Plain text / Markdown export | Other apps (Evernote ENEX, Day One) |
 | Widget | Android + iOS home-screen widget with Record, Write, Journal | Streak shown on widget, lock-screen widget (iOS) | Control Center / Quick Settings tile |
 | Habit | Daily reminder notification, streak | Reality-check reminders during the day | Insights ("you dream of water often") |
 | Security | — | App lock (biometric / PIN) | Encrypted backup |
@@ -148,12 +148,14 @@ A **dream** is the core object. One dream belongs to one **night**.
 - **Filters:** lucid only, favorites, nightmares, has voice, tag, date range.
 - **Detail view:** full text, playable recordings (play/pause, scrub, 1×/1.5×/2× speed), metadata chips, edit and share actions.
 - **Calendar view (P1):** month grid; nights with dreams are marked, lucid nights highlighted.
-- **Share a dream:** shares text through the OS share sheet; audio can be shared as a file. Sharing is always an explicit user action.
+- **Share a dream:** shares text through the OS share sheet. Sharing is always an explicit user action.
+- **Per-dream actions menu:** Share text · Export as JSON · Download voice notes (§4.5).
 
 ### 4.3 Playback (P0)
 
 - One recording plays at a time; starting another stops the first.
 - Playback continues if the user scrolls away within the dream, stops when they leave the dream.
+- Each recording row has a **⋮ menu** with **Download .m4a**, **Share .m4a** and **Delete** (§4.5.2).
 - Playback respects silent mode on iOS only if the user enables "Play through silent mode" (default **on**, since the user chose to press play).
 
 ### 4.4 JSON import (P0)
@@ -165,7 +167,8 @@ Goal: let people bring their existing dream journals in, so switching costs noth
 | Source | Input the user picks | Notes |
 |---|---|---|
 | **Google Keep** (via Google Takeout) | The Takeout `.zip`, the `Keep` folder's `.json` files (multi-select), or a single `.json` | Each Keep note becomes one dream. Mapping in §4.4.1. |
-| **This app's backup** | `.json` (text only) or `.zip` (with audio) | Lossless round-trip. |
+| **Dreams JSON (this app's format)** | A `.json` file exported from this app (§4.5.1), from another phone, or written by hand/script in the documented schema | Lossless round-trip. Main path for moving dreams between phones or restoring them. |
+| **Full backup ZIP (this app's format)** | `.zip` from §4.5.3 | Same as Dreams JSON, plus the `.m4a` voice notes and attachments. |
 | **Generic JSON** | Any `.json` file containing an array of objects | User maps fields in a mapping screen (§4.4.2). Covers exports from other note apps and scripts. |
 
 #### 4.4.1 Google Keep mapping
@@ -201,12 +204,35 @@ Goal: let people bring their existing dream journals in, so switching costs noth
 - After import, the summary offers **Undo import** for 24 hours, which deletes exactly the dreams created by that import batch.
 - Imported dreams never trigger reminder notifications or widget streak changes beyond §3.4.
 
-### 4.5 Export and backup (P0)
+### 4.5 Export, download and backup (P0)
 
-- **Export JSON:** all dreams, text and metadata, in this app's documented schema (see technical blueprint §6.3). Saved through the OS share sheet / "Save to Files".
-- **Full backup ZIP (P1):** JSON plus all recordings and attachments.
+Everything lives only on the phone (no cloud), so export is how users keep a copy, move to a new phone, or use their dreams elsewhere. All exports go through **Settings ▸ Import & export**, plus the per-dream and per-recording menus. Every export lets the user pick **Save to device** (Android "Save to…" / iOS "Save to Files") or **Share** (OS share sheet: Drive, email, messaging, etc.).
+
+#### 4.5.1 Export dreams as JSON (P0)
+
+- **Scope:** all dreams, the current journal filter/search results, a date range, or a single dream (from its menu).
+- **Content:** text and all metadata in this app's documented schema (technical blueprint §6.3). Voice notes are listed by file name and duration but the audio itself is not inside a `.json` file.
+- **File name:** `dreams_YYYY-MM-DD.json` (single dream: `dream_YYYY-MM-DD_<title-slug>.json`).
+- The same file can be imported back through §4.4 ("Dreams JSON") on this or another phone without loss.
+
+#### 4.5.2 Download voice notes as .m4a (P0)
+
+- **Single voice note:** from the recording's ⋮ menu, **Download .m4a** saves the original file (no re-encoding, no quality loss) to a location the user picks; **Share .m4a** opens the share sheet.
+- **All voice notes of one dream:** from the dream's menu; one file is saved directly, several are saved as a `.zip`.
+- **All voice notes in the journal (or a filter/date range):** from Settings ▸ Import & export ▸ **Download voice notes**, saved as one `.zip`, organized by date.
+- **File name:** `dream_YYYY-MM-DD_HHMM_<n>.m4a` (e.g. `dream_2026-12-13_0642_1.m4a`), using the recording's local start time and its position in the dream, so files sort chronologically in any file manager.
+- The downloaded file plays in any standard player (phone, computer, browser).
+
+#### 4.5.3 Full backup ZIP (P0)
+
+- One `.zip` containing the Dreams JSON plus every `.m4a` voice note and attachment, in the layout of technical blueprint §6.3. Restoring it through §4.4 brings back everything, audio included.
+- Moved from P1 to P0 so that voice notes are never stuck on one phone.
+
+#### 4.5.4 Other
+
 - **Plain text / Markdown (P1):** one readable file for printing or reading elsewhere.
 - Settings shows the date of the last export and nudges (once a month, dismissible) if the user has never backed up and has 30+ dreams.
+- Large exports show progress, run without freezing the UI, and can be cancelled. Nothing is written until the user confirms where to save.
 
 ### 4.6 Home-screen widget (P0)
 

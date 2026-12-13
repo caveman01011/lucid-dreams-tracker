@@ -258,7 +258,9 @@ Keep Takeout writes one JSON file per note under `Takeout/Keep/`, alongside `.ht
 
 Keep fixtures (anonymized) live in `test/fixtures/keep/` and include: text note, checklist note, labelled note, trashed note, note with audio attachment, note with unicode/emoji, empty note.
 
-### 6.3 App backup format (v1)
+### 6.3 Dreams JSON format (v1)
+
+Used for JSON export (spec §4.5.1), JSON import (spec §4.4, "Dreams JSON"), and as `dreams.json` inside the full backup ZIP.
 
 ```json
 {
@@ -277,7 +279,8 @@ Keep fixtures (anonymized) live in `test/fixtures/keep/` and include: text note,
       "isNightmare": false, "isRecurring": false, "isFavorite": true,
       "tags": ["flying", "school"], "dreamSigns": ["old school"],
       "recordings": [
-        { "id": "…", "file": "media/recordings/2026/12/….m4a", "durationMs": 83000, "transcript": null }
+        { "id": "…", "file": "media/recordings/2026/12/….m4a", "fileName": "dream_2026-12-13_0642_1.m4a",
+          "mimeType": "audio/mp4", "durationMs": 83000, "sizeBytes": 664000, "included": true, "transcript": null }
       ],
       "attachments": []
     }
@@ -285,7 +288,7 @@ Keep fixtures (anonymized) live in `test/fixtures/keep/` and include: text note,
 }
 ```
 
-- JSON-only export omits `file` contents (recordings listed but marked `"included": false`).
+- JSON-only export lists recordings with `"included": false` (the audio isn't inside a `.json`). Importing such a file creates the dreams with their text and metadata; their voice notes are shown as "audio not included" placeholders that a later ZIP import of the same dreams fills in (matched by recording `id`).
 - ZIP backup = `dreams.json` + `media/…` with identical relative paths, so restore is a straight copy.
 - Import of a newer `formatVersion` than the app supports is refused with a clear "update the app" message.
 - The schema is documented in `docs/BACKUP_FORMAT.md` (to be created with the implementation) so other tools can produce it, which also makes it the recommended target for the generic-JSON path.
@@ -293,6 +296,37 @@ Keep fixtures (anonymized) live in `test/fixtures/keep/` and include: text note,
 ### 6.4 Generic JSON
 
 Implement key detection + mapping suggestion as described in spec §4.4.2. The mapping screen produces a `FieldMapping` object passed to a generic parser; the same parser is reused by tests with hand-written mappings.
+
+### 6.5 Export pipeline (Dreams JSON and full backup ZIP)
+
+```
+choose scope (all / filter / date range / one dream) ──► query DB
+   ──► serialize to Dreams JSON (isolate) ──► [ZIP: add media files] ──► write to media/tmp/export/
+   ──► user picks Save to device or Share ──► delete temp file
+```
+
+- `ExportService` lives in `features/import_export/`. Serialization uses the same `freezed`/`json_serializable` models as the importer, so a round-trip test (export → import into an empty DB → compare) guards the format.
+- JSON encoding: UTF-8, `JsonEncoder.withIndent('  ')` so files stay human-readable.
+- ZIP: built with `archive`'s streaming `ZipFileEncoder` writing straight to disk (not in memory), so a journal with hundreds of MB of audio doesn't exhaust RAM. Audio is stored with `ZipFileEncoder` level 0 (`.m4a` is already compressed). Runs in `Isolate.run` with progress reported through a `SendPort`; cancellable.
+- **Save to device:** `FilePicker.platform.saveFile(fileName:, bytes:)` for small JSON; for large ZIPs, pass the temp file path to the platform save dialog (Android Storage Access Framework `ACTION_CREATE_DOCUMENT`, iOS `UIDocumentPickerViewController` export) via `file_picker`. Neither needs a storage permission on any supported OS version.
+- **Share:** `SharePlus.instance.share(ShareParams(files: [XFile(path, mimeType: ...)]))`. On iPad, pass `sharePositionOrigin` from the tapped button.
+- Temp export files are deleted after the save/share completes, and swept on next launch if the app died.
+- Record `lastExportAt` in `AppMeta` for the backup nudge (spec §4.5.4).
+
+### 6.6 Downloading voice notes as .m4a
+
+Voice notes are already stored as standard `.m4a` (AAC) files (§5.1), so a download is a **copy of the original file**: no transcoding, no quality loss, instant.
+
+| Action (spec §4.5.2) | Implementation |
+|---|---|
+| Download one .m4a | Copy `MediaPaths.resolve(relativePath)` → platform save dialog (`file_picker` `saveFile`), suggested name `dream_YYYY-MM-DD_HHMM_<n>.m4a`, MIME `audio/mp4`. |
+| Share one .m4a | `share_plus` with `XFile(path, name: suggestedName, mimeType: 'audio/mp4')`. |
+| All voice notes of a dream | 1 file → same as above. 2+ files → ZIP of the files (§6.5 ZIP writer), named `dream_YYYY-MM-DD_voice-notes.zip`. |
+| All voice notes (journal / filter / range) | ZIP organized as `YYYY/MM/dream_YYYY-MM-DD_HHMM_<n>.m4a` plus a small `index.json` mapping each file to its dream id, title and date. |
+
+- `VoiceNoteFileNamer` builds names from the recording's local `createdAt` and `sortIndex`; it strips characters that are invalid on Windows/macOS/Android file systems, and the logic is unit-tested.
+- The UI menu items live on the recording row (`PopupMenuButton` / `MenuAnchor`, per §9.1 stock components) and in the dream detail's overflow menu.
+- If a recording's file is missing (e.g. imported from JSON without audio), the download items are disabled with the label "Audio not included".
 
 ---
 
