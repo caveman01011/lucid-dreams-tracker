@@ -2,6 +2,7 @@ package com.caveman01011.lucidtracker
 
 import android.content.Intent
 import androidx.core.content.ContextCompat
+import com.caveman01011.lucidtracker.realitycheck.RealityCheckChannel
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -31,6 +32,7 @@ class MainActivity : FlutterActivity() {
             }
         }
         handleStopIntent(intent)
+        RealityCheckChannel.register(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 
     override fun onNewIntent(intent: Intent) {

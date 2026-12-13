@@ -192,6 +192,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ],
             ),
           ),
+          const _Header('Lucid dreaming'),
+          ListTile(
+            leading: const Icon(Icons.visibility_outlined),
+            title: const Text('Reality checks'),
+            subtitle: const Text('Reminders to ask "Am I dreaming?"'),
+            onTap: () => context.go('/settings/reality-checks'),
+          ),
           const _Header('Data'),
           ListTile(
             leading: const Icon(Icons.import_export_rounded),

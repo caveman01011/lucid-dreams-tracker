@@ -9,6 +9,8 @@ import '../features/journal/journal_screen.dart';
 import '../features/import_export/import_export_screen.dart';
 import '../features/import_export/import_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
+import '../features/reality_checks/reality_check_prompt_screen.dart';
+import '../features/reality_checks/reality_checks_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/settings/trash_screen.dart';
 import 'deep_links.dart';
@@ -60,6 +62,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                       ),
                     ],
                   ),
+                  GoRoute(
+                    path: 'reality-checks',
+                    builder: (context, state) => const RealityChecksScreen(),
+                  ),
                 ],
               ),
             ],
@@ -92,6 +98,14 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           );
         },
+      ),
+      GoRoute(
+        path: '/reality-check',
+        pageBuilder: (context, state) => MaterialPage(
+          key: state.pageKey,
+          fullscreenDialog: true,
+          child: const RealityCheckPromptScreen(),
+        ),
       ),
       GoRoute(
         path: '/onboarding',
