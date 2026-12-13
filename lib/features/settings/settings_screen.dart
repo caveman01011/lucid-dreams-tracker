@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'theme_controller.dart';
@@ -16,23 +17,32 @@ class SettingsScreen extends ConsumerWidget {
         groupValue: pref,
         onChanged: (v) => v == null ? null : controller.set(v),
         child: ListView(
-          children: const [
-            _Header('Theme'),
-            RadioListTile(
+          children: [
+            const _Header('Theme'),
+            const RadioListTile(
               value: ThemePreference.system,
               title: Text('System'),
               subtitle: Text('Daydream in light mode, Dusk in dark mode'),
             ),
-            RadioListTile(
+            const RadioListTile(
               value: ThemePreference.dusk,
               title: Text('Always Dusk'),
             ),
-            RadioListTile(
+            const RadioListTile(
               value: ThemePreference.daydream,
               title: Text('Always Daydream'),
             ),
-            _Header('Privacy'),
+            const _Header('Data'),
             ListTile(
+              leading: const Icon(Icons.delete_sweep_outlined),
+              title: const Text('Recently deleted'),
+              subtitle: const Text(
+                'Restore dreams deleted in the last 30 days',
+              ),
+              onTap: () => context.go('/settings/trash'),
+            ),
+            const _Header('Privacy'),
+            const ListTile(
               leading: Icon(Icons.phone_android_rounded),
               title: Text('Stored on this device only'),
               subtitle: Text(

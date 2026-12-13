@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,12 +7,15 @@ import 'app/app.dart';
 import 'app/providers.dart';
 import 'core/storage/media_paths.dart';
 import 'data/db/app_database.dart';
+import 'data/repositories/dream_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Everything is stored locally: SQLite + media files in app-private storage.
   final media = await MediaPaths.onDevice();
   final db = AppDatabase();
+  // Trash purge (blueprint §3.5). Runs in the background after first frame.
+  unawaited(DreamRepository(db, media: media).purgeExpiredTrash());
   runApp(
     ProviderScope(
       overrides: [
