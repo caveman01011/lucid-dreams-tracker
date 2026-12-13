@@ -8,6 +8,7 @@ import '../../core/theme/tokens.dart';
 import '../../core/utils/formatting.dart';
 import '../../models/dream_entry.dart';
 import 'journal_controller.dart';
+import 'widgets/backup_nudge.dart';
 import 'widgets/dream_card.dart';
 
 /// Journal home (spec §4.2, design system §7.1).
@@ -25,6 +26,7 @@ class JournalScreen extends ConsumerWidget {
         slivers: [
           _Header(now: now),
           const SliverToBoxAdapter(child: _SearchAndFilters()),
+          const SliverToBoxAdapter(child: BackupNudge()),
           ...journal.when(
             data: (entries) => entries.isEmpty
                 ? [
@@ -150,9 +152,11 @@ class _Header extends ConsumerWidget {
     final nights = stats?.nights ?? 0;
     // Text on the sky gradient stays light in every theme.
     const onSky = Color(0xFFF2EAF5);
+    // Grow the sky with the user's text size so the greeting never clips.
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
     return SliverAppBar(
       pinned: true,
-      expandedHeight: 220,
+      expandedHeight: 220 + (textScale - 1).clamp(0, 2) * 90,
       backgroundColor: Theme.of(context).colorScheme.surface,
       actions: [
         IconButton(

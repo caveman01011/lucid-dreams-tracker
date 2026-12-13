@@ -100,6 +100,30 @@ class DreamRepository {
     );
   }
 
+  /// Lightweight rows for streaks and the home-screen widget.
+  Stream<List<({DateTime dreamDate, DreamSource source, DateTime createdAt})>>
+  watchNights() {
+    final q = _db.selectOnly(_db.dreams)
+      ..addColumns([
+        _db.dreams.dreamDate,
+        _db.dreams.source,
+        _db.dreams.createdAt,
+      ])
+      ..where(_db.dreams.deletedAt.isNull());
+    return q.watch().map(
+      (rows) => [
+        for (final r in rows)
+          (
+            dreamDate: r.read(_db.dreams.dreamDate)!,
+            source: _db.dreams.source.converter.fromSql(
+              r.read(_db.dreams.source)!,
+            ),
+            createdAt: r.read(_db.dreams.createdAt)!,
+          ),
+      ],
+    );
+  }
+
   /// Prefix full-text search (blueprint §3.2). Returns matching dream ids.
   Future<Set<String>> searchIds(String query) async {
     final match = ftsQuery(query);
@@ -365,6 +389,9 @@ class DreamRepository {
       );
 
   Future<void> deleteForever(String id) => _hardDelete([id]);
+
+  /// Permanently deletes several dreams and their media files.
+  Future<void> deleteManyForever(List<String> ids) => _hardDelete(ids);
 
   Future<void> emptyTrash() async {
     final rows = await (_db.select(

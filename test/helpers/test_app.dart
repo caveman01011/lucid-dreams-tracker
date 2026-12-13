@@ -20,6 +20,10 @@ Future<AppDatabase> pumpTestApp(
   DateTime? now,
   FakeRecorder? recorder,
   FakeAudioBackend? audio,
+  FakeWidgetHost? widgetHost,
+  FakeFileGateway? files,
+  FakeNotifications? notifications,
+  bool onboarded = true,
 }) async {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   final db = AppDatabase(NativeDatabase.memory());
@@ -36,6 +40,13 @@ Future<AppDatabase> pumpTestApp(
           () => recorder ?? FakeRecorder(),
         ),
         audioBackendProvider.overrideWithValue(audio ?? FakeAudioBackend()),
+        platformIntegrationsProvider.overrideWithValue(false),
+        widgetHostProvider.overrideWithValue(widgetHost ?? FakeWidgetHost()),
+        fileGatewayProvider.overrideWithValue(files ?? FakeFileGateway()),
+        notificationsProvider.overrideWithValue(
+          notifications ?? FakeNotifications(),
+        ),
+        onboardingDoneProvider.overrideWith(() => OnboardingDone(onboarded)),
       ],
       child: const DreamApp(),
     ),

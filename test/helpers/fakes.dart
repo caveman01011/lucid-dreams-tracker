@@ -1,8 +1,12 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:lucidtracker/features/reminders/notifications.dart';
 import 'package:lucidtracker/features/capture/recorder_service.dart';
+import 'package:lucidtracker/features/import_export/export_service.dart';
+import 'package:lucidtracker/features/import_export/file_gateway.dart';
 import 'package:lucidtracker/features/playback/player_controller.dart';
+import 'package:lucidtracker/features/widget_bridge/widget_bridge.dart';
 
 class FakeRecorder implements RecorderService {
   FakeRecorder({this.permission = true});
@@ -80,4 +84,56 @@ class FakeAudioBackend implements AudioBackend {
   Stream<void> get completions => _done.stream;
   @override
   Future<void> dispose() async {}
+}
+
+class FakeWidgetHost implements WidgetHost {
+  final saved = <Map<String, Object?>>[];
+  int refreshes = 0;
+
+  @override
+  Future<void> save(Map<String, Object?> data) async => saved.add(data);
+
+  @override
+  Future<void> refresh() async => refreshes++;
+}
+
+class FakeFileGateway implements FileGateway {
+  FakeFileGateway({this.picked = const []});
+  List<String> picked;
+  final saved = <String>[];
+  final shared = <String>[];
+
+  @override
+  Future<List<String>> pickImportFiles() async => picked;
+
+  @override
+  Future<bool> save(ExportFile file) async {
+    saved.add(file.fileName);
+    return true;
+  }
+
+  @override
+  Future<void> share(ExportFile file) async => shared.add(file.fileName);
+}
+
+class FakeNotifications implements NotificationsPort {
+  bool grant = true;
+  final scheduled = <int, DateTime>{};
+  Uri? launch;
+
+  @override
+  Future<void> init(void Function(Uri) onOpen) async {}
+
+  @override
+  Future<bool> requestPermission() async => grant;
+
+  @override
+  Future<void> scheduleReminder(int id, DateTime at) async =>
+      scheduled[id] = at;
+
+  @override
+  Future<void> cancelReminders() async => scheduled.clear();
+
+  @override
+  Future<Uri?> launchUri() async => launch;
 }

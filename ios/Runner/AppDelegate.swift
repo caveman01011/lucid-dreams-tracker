@@ -45,15 +45,25 @@ final class RealityCheckBridge: NSObject, FlutterPlugin, UNUserNotificationCente
   ]
 
   private let center = UNUserNotificationCenter.current()
+  private weak var previousDelegate: UNUserNotificationCenterDelegate?
+
+  private static func isOurs(_ notification: UNNotification) -> Bool {
+    notification.request.identifier.hasPrefix(idPrefix)
+  }
 
   static func register(with registrar: FlutterPluginRegistrar) {
     let channel = FlutterMethodChannel(
       name: "lucidtracker/reality_checks", binaryMessenger: registrar.messenger())
     let instance = RealityCheckBridge()
     registrar.addMethodCallDelegate(instance, channel: channel)
-    // Show our reminders while the app is open, and open the prompt on tap.
-    // A notifications plugin added later may take over the delegate.
-    if instance.center.delegate == nil { instance.center.delegate = instance }
+    // Show our reminders while the app is open and open the prompt on tap.
+    // Anything that isn't ours goes on to the delegate that was there before
+    // (flutter_local_notifications, for the morning reminder).
+    // FlutterAppDelegate forwards notification events to plugins, so it's
+    // the fallback when nothing set a delegate yet.
+    instance.previousDelegate =
+      instance.center.delegate ?? (UIApplication.shared.delegate as? UNUserNotificationCenterDelegate)
+    instance.center.delegate = instance
     instance.reschedule()
   }
 
@@ -190,6 +200,18 @@ final class RealityCheckBridge: NSObject, FlutterPlugin, UNUserNotificationCente
     _ center: UNUserNotificationCenter, willPresent notification: UNNotification,
     withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
   ) {
+    guard Self.isOurs(notification) else {
+      if let previous = previousDelegate,
+        previous.responds(
+          to: #selector(UNUserNotificationCenterDelegate.userNotificationCenter(_:willPresent:withCompletionHandler:)))
+      {
+        previous.userNotificationCenter?(
+          center, willPresent: notification, withCompletionHandler: completionHandler)
+      } else {
+        completionHandler([.banner, .sound, .list])
+      }
+      return
+    }
     completionHandler([.banner, .sound, .list])
   }
 
@@ -197,6 +219,18 @@ final class RealityCheckBridge: NSObject, FlutterPlugin, UNUserNotificationCente
     _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
     withCompletionHandler completionHandler: @escaping () -> Void
   ) {
+    guard Self.isOurs(response.notification) else {
+      if let previous = previousDelegate,
+        previous.responds(
+          to: #selector(UNUserNotificationCenterDelegate.userNotificationCenter(_:didReceive:withCompletionHandler:)))
+      {
+        previous.userNotificationCenter?(
+          center, didReceive: response, withCompletionHandler: completionHandler)
+      } else {
+        completionHandler()
+      }
+      return
+    }
     if let link = response.notification.request.content.userInfo["link"] as? String,
       let url = URL(string: link)
     {

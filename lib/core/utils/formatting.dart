@@ -36,3 +36,17 @@ String greeting(DateTime now) {
   if (h < 18) return 'good afternoon, dreamer';
   return 'sweet dreams tonight';
 }
+
+/// "0 B", "512 KB", "3.4 MB", "1.2 GB".
+String formatBytes(int bytes) {
+  if (bytes < 1024) return '$bytes B';
+  const units = ['KB', 'MB', 'GB'];
+  var v = bytes / 1024;
+  var i = 0;
+  while (v >= 1024 && i < units.length - 1) {
+    v /= 1024;
+    i++;
+  }
+  final digits = v < 10 && i > 0 ? 1 : 0;
+  return '${v.toStringAsFixed(digits)} ${units[i]}';
+}
