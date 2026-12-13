@@ -15,7 +15,7 @@ Existing journaling apps make this harder than it needs to be. They open slowly,
 
 1. **Capture first, organize later.** Recording a dream must take one tap from the home screen and zero required fields. Titles, tags and ratings are optional and can be added later.
 2. **Built for a half-asleep user.** Large targets, dim screens, no surprises, no sign-in wall, no network dependency.
-3. **Your dreams stay yours.** Everything is stored locally on the device. No account is required. Export is always available in an open format.
+3. **Your dreams stay yours.** Everything is stored in local storage on the device: dreams, voice notes, attachments and settings. There is no cloud database, no server and no account. Export is always available in an open format, and that is the only way data leaves the phone.
 4. **Recall is the metric.** The app measures and rewards the habit of recording (streaks, recall counts), not just lucidity.
 
 ### Target users
@@ -274,6 +274,7 @@ Microphone permission is **not** requested during onboarding; it is requested th
 |---|---|
 | Platforms | Android 8.0 (API 26)+ and iOS 16+. Phones first; tablets supported but not optimized in v1. |
 | Offline | 100% of features work with no network. |
+| Storage location | All data in on-device local storage only. No cloud database, backend, or sync. |
 | Privacy | No analytics or crash reporting that sends dream content. Any crash reporting (if added) is opt-in and must never include text, titles, tags or audio. No account, no cloud in v1. |
 | Performance | Cold start to journal < 1.5 s; widget → recording < 1.5 s; journal scroll 60 fps with 5,000 dreams; search results < 200 ms for 5,000 dreams. |
 | Storage | Typical usage (1 × 2-minute note per day) ≈ 1 MB/day ≈ 365 MB/year at standard quality. Settings shows total storage used. |

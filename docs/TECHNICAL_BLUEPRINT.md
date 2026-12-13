@@ -5,6 +5,8 @@ Companion docs: [Product spec](SPEC.md) · [Design system](DESIGN_SYSTEM.md)
 
 This document explains how the product in [SPEC.md](SPEC.md) is built, stored, tested and shipped. Visual decisions (colors, type, components, widget visuals) live in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) and are consumed here as a `ThemeData` + design tokens.
 
+> **Storage rule: local only, no cloud database.** Every piece of app data (the SQLite database, voice recordings, sketches, photos, settings and widget state) lives in the device's local storage. There is no backend, no cloud database (no Firebase, Supabase or similar), no account, and no sync service. The app makes no network calls, and release builds ship without the `INTERNET` permission. The only way data leaves the device is when the user explicitly exports a backup file (§6.3) or relies on the OS's own device backup. Any future proposal to add cloud storage must change this rule in SPEC.md first.
+
 > **Package versions** below were checked in December 2026. Re-check pub.dev when scaffolding and pin with caret ranges.
 
 ---
