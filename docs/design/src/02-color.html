@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+body{background:#100E22}
+.board{color:#F2EAF5;background:radial-gradient(1200px 600px at 80% -10%,#2A2550 0%,transparent 70%),#100E22}
+.cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px}
+.scheme{border-radius:28px;padding:28px;background:var(--surface);color:var(--on-surface);box-shadow:0 0 0 1px var(--outline-var)}
+.scheme h2{font-family:var(--f-head);font-weight:400;font-size:40px;line-height:1}
+.scheme .sub{font-family:'DM Mono';font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--on-surface-var);margin:8px 0 20px}
+.sky{height:120px;border-radius:16px;background:var(--sky);margin-bottom:18px;position:relative;overflow:hidden}
+.roles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.role{height:100px;border-radius:12px;padding:10px;display:flex;flex-direction:column;justify-content:space-between;font-size:12px;font-weight:600}
+.role span{font-family:'DM Mono';font-weight:400;font-size:10px;letter-spacing:.6px;opacity:.85}
+.ramp{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin-top:12px;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--outline-var)}
+.ramp div{height:72px;padding:6px 8px;font-family:'DM Mono';font-size:9.5px;color:var(--on-surface-var);display:flex;align-items:flex-end}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.bottom{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;margin-top:28px}
+.panel{border-radius:24px;padding:24px 28px;background:#17142D;box-shadow:0 0 0 1px #2C2850}
+.grad{height:56px;border-radius:18px;margin:10px 0 18px}
+.panel p{font-size:14px;line-height:1.55;color:#B9B0D4}
+.panel .label{color:#EAE0FF}
+</style></head><body>
+<div class="board grain">
+ <div class="board-head"><h1>Colour · three skies</h1><div class="meta">Material 3 ColorScheme roles<br>All on-* pairs ≥ 4.5 : 1 · checked</div></div>
+ <div class="cols">
+ <!-- builds per scheme -->
+ <div class="scheme dusk" data-name="Dusk" data-sub="Brightness.dark · default · the evening of picture three"></div>
+ <div class="scheme daydream" data-name="Daydream" data-sub="Brightness.light · cobalt noon of pictures one + two"></div>
+ <div class="scheme ember" data-name="Ember" data-sub="Brightness.dark · dim red-shift for first minute awake"></div>
+ </div>
+ <div class="bottom">
+  <div class="panel">
+   <div class="label">Signature gradients · used only on hero surfaces, never behind body text</div>
+   <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-top:8px">
+    <div><div class="grad" style="background:var(--sky-dusk)"></div><div class="label">skyDusk · 5 stops</div></div>
+    <div><div class="grad" style="background:var(--sky-day)"></div><div class="label">skyDaydream · 3 stops</div></div>
+    <div><div class="grad" style="background:var(--rainbow)"></div><div class="label">rainbow · lucid only</div></div>
+   </div>
+   <p style="margin-top:14px">Overlay: 4 % monochrome film grain + soft halation on the sky header, widget backgrounds and the empty-state illustration. Never on lists or text fields.</p>
+  </div>
+  <div class="panel">
+   <div class="label">ThemeExtension&lt;DreamColors&gt; · per scheme</div>
+   <p style="margin-top:12px">dream tag colours, <b style="color:#A6C77A">meadow</b> (streak / success), <b style="color:#FFA07A">recordActive</b>, the three gradients. Everything else is a stock <span class="mono">ColorScheme</span> role, so every Flutter Material widget picks it up with zero overrides.</p>
+   <div class="label" style="margin-top:22px">Three rules</div>
+   <p style="margin-top:8px">01 · Tertiary (peach) belongs to the record action. Nothing else glows warm.<br>02 · The rainbow marks a lucid dream and nothing else.<br>03 · Dusk is the default; Ember is offered for the first minutes after waking; Daydream follows the system light setting.</p>
+  </div>
+ </div>
+</div>
+<script>
+const roles=[['primary','on-primary','Primary'],['primary-c','on-primary-c','Primary cont.'],['secondary','on-secondary','Secondary'],['secondary-c','on-secondary-c','Secondary cont.'],
+['tertiary','on-tertiary','Tertiary · record'],['tertiary-c','on-tertiary-c','Tertiary cont.'],['surface-highest','on-surface','On surface'],['surface-c','on-surface-var','On surface var.']];
+const ramp=['surface-lowest','surface','surface-low','surface-c','surface-high','surface-highest'];
+const rampN=['lowest','surface','low','cont.','high','highest'];
+const tags=[['lucid','Lucid'],['vivid','Vivid'],['nightmare','Nightmare'],['recurring','Recurring'],['fragment','Fragment']];
+document.querySelectorAll('.scheme').forEach(el=>{
+ const cs=getComputedStyle(el);const v=n=>cs.getPropertyValue('--'+n).trim();
+ let h=`<h2>${el.dataset.name}</h2><div class="sub">${el.dataset.sub}</div><div class="sky"></div><div class="roles">`;
+ roles.forEach(([b,f,n])=>h+=`<div class="role" style="background:var(--${b});color:var(--${f})">${n}<span>${v(f)} on<br>${v(b)}</span></div>`);
+ h+='</div><div class="ramp">';ramp.forEach((r,i)=>h+=`<div style="background:var(--${r})">${rampN[i]}<br>${v(r)}</div>`);
+ h+='</div><div class="tags">';tags.forEach(([k,n])=>h+=`<span class="tag" style="--c:var(--tag-${k})">● ${n}</span>`);
+ h+=`<span class="tag lucid-rainbow">✦ Lucid</span></div>`;el.innerHTML=h;});
+</script>
+</body></html>

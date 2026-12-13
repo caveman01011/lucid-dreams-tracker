@@ -1,0 +1,69 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+.board{background:var(--surface);color:var(--on-surface)}
+.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:56px}
+.row{display:grid;grid-template-columns:170px 1fr 150px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--outline-var)}
+.row .k{font-family:'DM Mono';font-size:12px;letter-spacing:1px;color:var(--on-surface-var)}
+.row .spec{font-family:'DM Mono';font-size:11px;color:var(--on-surface-var);text-align:right}
+.fam{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:26px}
+.fam div{background:var(--surface-c);border-radius:20px;padding:18px 20px}
+.fam b{display:block;font-size:44px;white-space:nowrap;font-weight:400;line-height:1.05;margin:6px 0 6px}
+.fam p{font-size:12.5px;color:var(--on-surface-var);line-height:1.45}
+h3{font-family:var(--f-head);font-weight:400;font-size:30px;margin:0 0 14px}
+.sp{display:flex;align-items:flex-end;gap:14px;margin-bottom:30px}
+.sp div{display:flex;flex-direction:column;align-items:center;gap:8px;font-family:'DM Mono';font-size:10.5px;color:var(--on-surface-var)}
+.sp i{display:block;width:28px;background:var(--primary);border-radius:4px;opacity:.85}
+.rad{display:flex;gap:16px;margin-bottom:30px}
+.rad div{width:78px;height:78px;background:var(--surface-high);box-shadow:inset 0 0 0 1px var(--outline);display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font-family:'DM Mono';font-size:10.5px;color:var(--on-surface-var)}
+.motion{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.motion div{background:var(--surface-c);border-radius:14px;padding:12px;font-family:'DM Mono';font-size:11px;color:var(--on-surface-var);line-height:1.6}
+.motion b{display:block;font-family:var(--f-ui);font-size:20px;color:var(--on-surface);font-weight:600}
+.moonrow{display:flex;gap:26px;align-items:center;margin-top:6px}
+.moonrow .moon{width:22px;height:22px}
+</style></head><body>
+<div class="board dusk grain">
+ <div class="board-head"><h1>Type, space, shape, motion</h1><div class="meta">TextTheme · M3 roles + accent + dreamBody<br>google_fonts · bundled offline</div></div>
+ <div class="grid">
+  <div>
+   <div class="fam" style="grid-template-columns:.95fr 1.15fr 1.15fr .85fr">
+    <div><span class="label">Display · brand</span><b class="display" style="font-size:40px">Lucid Dream</b><p>Wordmark, hero numbers, empty states, widget title. Fallback: Bagel Fat One.</p></div>
+    <div><span class="label">Headline · UI</span><b class="head" style="font-size:40px">Forever Dreaming</b><p>Headlines and titles. Body + controls in Fredoka, its OFL twin.</p></div>
+    <div><span class="label">Accent · handwriting</span><b class="script" style="font-size:46px">Forever Script</b><p>One phrase per screen at most: greetings, dream signatures. Fallback: Sacramento.</p></div>
+    <div><span class="label">Data · VHS stamp</span><b class="mono" style="font-size:30px">DM Mono</b><p>Times, durations, counts, labels. The camcorder date stamp.</p></div>
+   </div>
+   <div id="scale"></div>
+  </div>
+  <div>
+   <h3>Spacing · 4 pt grid</h3>
+   <div class="sp" id="sp"></div>
+   <h3>Radius · molded plastic</h3>
+   <div class="rad">
+    <div style="border-radius:4px">xs 4</div><div style="border-radius:8px">sm 8<br></div><div style="border-radius:12px">md 12</div><div style="border-radius:20px">lg 20</div><div style="border-radius:28px">xl 28</div><div style="border-radius:50%">full</div>
+   </div>
+   <h3>Clarity · five moon phases</h3>
+   <div class="moonrow">
+    <span class="moons"><i class="moon h"></i><i class="moon"></i><i class="moon"></i><i class="moon"></i><i class="moon"></i></span>
+    <span class="moons"><i class="moon f"></i><i class="moon f"></i><i class="moon f"></i><i class="moon h"></i><i class="moon"></i></span>
+    <span class="moons"><i class="moon f"></i><i class="moon f"></i><i class="moon f"></i><i class="moon f"></i><i class="moon f"></i></span>
+   </div>
+   <p class="label" style="margin:10px 0 30px">half-steps allowed · rendered with stock Icon + custom painter fallback</p>
+   <h3>Motion</h3>
+   <div class="motion">
+    <div><b>80</b>instant<br>ripples</div><div><b>160</b>short<br>chips, toggles</div><div><b>280</b>medium<br>cards, sheets</div><div><b>480</b>long<br>page, hero</div><div><b>2400</b>breath<br>record halo</div>
+   </div>
+   <p class="label" style="margin-top:14px">Curves.easeInOutCubicEmphasized · honour MediaQuery.disableAnimations</p>
+  </div>
+ </div>
+</div>
+<script>
+const S=[['displayLarge','display',56,60,'Last night'],['displayMedium','display',44,48,'I was flying'],['displaySmall','display',36,40,'84 nights'],
+['headlineMedium','head',28,34,'The chairs were waiting'],['headlineSmall','head',24,30,'Dream of the white road'],['accent','script',34,40,'good morning, dreamer'],
+['titleLarge','ui',20,28,'Record a dream'],['titleMedium','ui',16,24,'Thursday, 13 December'],['bodyLarge','ui',16,24,'Hold the mic and speak while it is fresh.'],
+['bodyMedium','ui',14,20,'Imported 42 entries from Google Keep.'],['labelLarge','ui',14,20,'Save dream'],['labelMedium','mono',12,16,'05:42 · 2:31 MIN'],['dreamBody','ui',18,28,'…a road ending at a sea of clouds, and a sign I could not read.']];
+let h='';S.forEach(([k,f,sz,lh,t])=>{const fam={display:'var(--f-display)',head:'var(--f-head)',script:'var(--f-script)',mono:"'DM Mono'",ui:'var(--f-ui)'}[f];const w=(f=='ui'&&(k.startsWith('title')||k.startsWith('label')))?600:400;
+h+=`<div class="row"><span class="k">${k}</span><span style="font-family:${fam};font-size:${sz}px;line-height:${lh}px;font-weight:${w};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t}</span><span class="spec">${sz}/${lh} · ${w}</span></div>`});
+document.getElementById('scale').innerHTML=h;
+let s='';[['xxs',2],['xs',4],['sm',8],['md',12],['lg',16],['xl',24],['xxl',32],['3xl',48],['huge',64]].forEach(([k,v])=>s+=`<div><i style="height:${v*1.6}px"></i>${k}<br>${v}</div>`);
+document.getElementById('sp').innerHTML=s;
+</script>
+</body></html>
